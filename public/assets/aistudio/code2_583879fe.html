@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARB Iraq – دَرْب | الإبلاغ عن حالة الطريق</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-emerald': '#0D9488',
+        'deep-navy': '#0F172A',
+        'amber-alert': '#F59E0B',
+        'crimson-alert': '#EF4444',
+        'gps-blue': '#2563EB',
+        'map-land': '#F1F5F9',
+        'map-park': '#DCFCE7',
+        'map-water': '#BAE6FD',
+        'map-road': '#FFFFFF',
+        'map-highway': '#FDE68A',
+        'map-night-land': '#0B1326',
+        'map-night-water': '#082F49',
+        'map-night-road': '#1E293B',
+        'map-night-highway': '#334155',
+        'light-primary': '#00685F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#008378',
+        'light-on-primary-container': '#F4FFFC',
+        'light-secondary': '#3F6560',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C2EBE3',
+        'light-on-secondary-container': '#456B66',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD7',
+        'light-on-error-container': '#930013',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDDB8',
+        'light-on-warning-container': '#2A1700',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#131B2E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#6BD8CB',
+        'dark-on-primary': '#003732',
+        'dark-primary-container': '#29A195',
+        'dark-on-primary-container': '#00211D',
+        'dark-secondary': '#A6CFC8',
+        'dark-on-secondary': '#0E3632',
+        'dark-secondary-container': '#274D48',
+        'dark-on-secondary-container': '#95BDB6',
+        'dark-error': '#FFB3AD',
+        'dark-on-error': '#68000A',
+        'dark-error-container': '#930013',
+        'dark-on-error-container': '#FFDAD7',
+        'dark-warning': '#FFB95F',
+        'dark-on-warning': '#472A00',
+        'dark-warning-container': '#653E00',
+        'dark-on-warning-container': '#FFDDB8',
+        'dark-background': '#0B1326',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0B1326',
+        'dark-surface-container-lowest': '#060E20',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#283548',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Tajawal"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-map-land text-light-on-surface font-body">
+  <div class="relative min-h-[884px] w-full overflow-hidden flex flex-col justify-end bg-map-land" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background Map Preview (Dimmed under Modal Scrim) -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none">
+      <svg viewBox="0 0 390 884" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="884" fill="#F1F5F9"></rect>
+        <path d="M 235 -20 C 205 120, 265 240, 225 380 L 268 380 C 308 240, 248 120, 278 -20 Z" fill="#BAE6FD"></path>
+        <g stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" fill="none">
+          <path d="M -10 150 L 400 175"></path>
+          <path d="M -10 310 L 400 295"></path>
+          <path d="M 150 -10 L 145 450"></path>
+        </g>
+        <path d="M 150 380 L 150 200 L 290 165" stroke="#0D9488" stroke-width="8" stroke-linecap="round" fill="none"></path>
+        <circle cx="150" cy="270" r="10" fill="#2563EB" stroke="#FFFFFF" stroke-width="3"></circle>
+      </svg>
+      <!-- Scrim Overlay -->
+      <div class="absolute inset-0 bg-deep-navy/55"></div>
+    </div>
+
+    <!-- Bottom Sheet Overlay: Road Alert Report Modal -->
+    <section role="dialog" aria-modal="true" aria-labelledby="report-modal-title" class="relative z-20 w-full rounded-t-xl bg-light-surface text-light-on-surface shadow-2xl px-page-margin pt-3 pb-8 flex flex-col gap-gutter-lg">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto"></div>
+
+      <!-- Modal Header -->
+      <header class="flex items-center justify-between">
+        <div class="flex flex-col gap-0.5">
+          <h1 id="report-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">أبلغ عن حالة الطريق</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">اختر نوع الحالة لمساعدة السائقين في العراق</p>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="إغلاق" class="w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- 2x2 Grid of Large Easy-to-Tap Illustrated Icon Cards -->
+      <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+
+        <!-- Card 1: ازدحام (Traffic) -->
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-5 rounded-lg bg-light-surface-container-low hover:bg-light-warning-container/40 border border-light-outline-variant flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
+          <div class="w-16 h-16 rounded-full bg-light-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[34px] text-amber-alert" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">traffic</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">ازدحام</h2>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">توقف أو بطء سير</p>
+          </div>
+        </div>
+
+        <!-- Card 2: سيطرة (Checkpoint) -->
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-5 rounded-lg bg-light-surface-container-low hover:bg-light-secondary-container/40 border border-light-outline-variant flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
+          <div class="w-16 h-16 rounded-full bg-light-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[34px] text-deep-navy" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">security</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">سيطرة</h2>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">نقطة تفتيش أمنية</p>
+          </div>
+        </div>
+
+        <!-- Card 3: حفريات (Roadwork) -->
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-5 rounded-lg bg-light-surface-container-low hover:bg-light-warning-container/40 border border-light-outline-variant flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
+          <div class="w-16 h-16 rounded-full bg-light-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[34px] text-light-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">construction</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">حفريات</h2>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">أعمال طريق أو تحويل</p>
+          </div>
+        </div>
+
+        <!-- Card 4: حادث (Accident) -->
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-5 rounded-lg bg-light-surface-container-low hover:bg-light-error-container/40 border border-light-outline-variant flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
+          <div class="w-16 h-16 rounded-full bg-light-error-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[34px] text-crimson-alert" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">car_crash</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">حادث</h2>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">حادث مروري طارئ</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Subtle Reassurance Footer -->
+      <div class="flex items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px] text-teal-emerald" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm">سيتم مشاركة موقع البلاغ تلقائياً مع السائقين القريبين</span>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

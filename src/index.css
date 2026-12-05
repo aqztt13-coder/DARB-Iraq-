@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cairo", system-ui, sans-serif;
+  --font-body: "Tajawal", system-ui, sans-serif;
+  --color-teal-emerald: #0D9488;
+  --color-deep-navy: #0F172A;
+  --color-amber-alert: #F59E0B;
+  --color-crimson-alert: #EF4444;
+  --color-gps-blue: #2563EB;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    min-height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    font-family: "Tajawal", system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Cairo", system-ui, sans-serif;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom Leaflet overrides for RTL & DARB visual craft */
+.leaflet-container {
+  font-family: "Tajawal", system-ui, sans-serif !important;
+  background-color: #f1f5f9;
+  outline: none;
+}
+
+.dark .leaflet-container {
+  background-color: #0b1326;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #475569 !important;
+  border-radius: 8px 0 0 0 !important;
+  padding: 2px 6px !important;
+  direction: ltr;
+}
+
+.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.8) !important;
+  color: #94a3b8 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18) !important;
+  padding: 0 !important;
+  overflow: hidden;
+  direction: rtl;
+  text-align: right;
+  font-family: "Tajawal", system-ui, sans-serif !important;
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 220px;
+}
+
+.leaflet-popup-close-button {
+  left: 8px !important;
+  right: auto !important;
+  top: 8px !important;
+  color: #64748b !important;
+  font-size: 18px !important;
+}
+
+.darb-custom-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+@keyframes darb-gps-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.darb-gps-pulse-ring {
+  animation: darb-gps-pulse 2.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .darb-gps-pulse-ring {
+    animation: none;
+  }
+}
+
+.darb-night-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
+
+.darb-hud-mirror {
+  transform: scaleX(-1);
+}
+
+.darb-offline-progress {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.darb-offline-progress::-webkit-progress-bar {
+  background-color: #1e293b;
+  border-radius: 9999px;
+}
+
+.darb-offline-progress::-webkit-progress-value {
+  background-color: #0d9488;
+  border-radius: 9999px;
+  transition: width 150ms ease;
+}
+
+.darb-offline-progress::-moz-progress-bar {
+  background-color: #0d9488;
+  border-radius: 9999px;
+}
+

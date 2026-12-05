@@ -1,0 +1,6 @@
+{
+  "name": "DARB Iraq – دَرْب",
+  "description": "تطبيق الملاحة والخرائط الذكي المخصص لطرق العراق مع توجيه لحظي وتنبيهات الطرق المباشرة.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

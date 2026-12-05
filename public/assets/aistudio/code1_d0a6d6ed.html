@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARB Iraq – دَرْب | الشاشة الرئيسية</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-emerald': '#0D9488',
+        'deep-navy': '#0F172A',
+        'amber-alert': '#F59E0B',
+        'crimson-alert': '#EF4444',
+        'gps-blue': '#2563EB',
+        'map-land': '#F1F5F9',
+        'map-park': '#DCFCE7',
+        'map-water': '#BAE6FD',
+        'map-road': '#FFFFFF',
+        'map-highway': '#FDE68A',
+        'map-night-land': '#0B1326',
+        'map-night-water': '#082F49',
+        'map-night-road': '#1E293B',
+        'map-night-highway': '#334155',
+        'light-primary': '#00685F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#008378',
+        'light-on-primary-container': '#F4FFFC',
+        'light-secondary': '#3F6560',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C2EBE3',
+        'light-on-secondary-container': '#456B66',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD7',
+        'light-on-error-container': '#930013',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDDB8',
+        'light-on-warning-container': '#2A1700',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#131B2E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#6BD8CB',
+        'dark-on-primary': '#003732',
+        'dark-primary-container': '#29A195',
+        'dark-on-primary-container': '#00211D',
+        'dark-secondary': '#A6CFC8',
+        'dark-on-secondary': '#0E3632',
+        'dark-secondary-container': '#274D48',
+        'dark-on-secondary-container': '#95BDB6',
+        'dark-error': '#FFB3AD',
+        'dark-on-error': '#68000A',
+        'dark-error-container': '#930013',
+        'dark-on-error-container': '#FFDAD7',
+        'dark-warning': '#FFB95F',
+        'dark-on-warning': '#472A00',
+        'dark-warning-container': '#653E00',
+        'dark-on-warning-container': '#FFDDB8',
+        'dark-background': '#0B1326',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0B1326',
+        'dark-surface-container-lowest': '#060E20',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#283548',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Tajawal"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-map-land text-light-on-surface font-body">
+  <div class="relative min-h-[884px] w-full overflow-hidden flex flex-col justify-between bg-map-land" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Bleed Detailed Iraqi Street Map (Baghdad / Basra Vector Canvas) -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none">
+      <svg viewBox="0 0 390 884" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Base Land -->
+        <rect width="390" height="884" fill="#F1F5F9"></rect>
+
+        <!-- Urban City Blocks -->
+        <rect x="16" y="40" width="90" height="70" rx="6" fill="#E2E8F0" opacity="0.65"></rect>
+        <rect x="120" y="55" width="85" height="60" rx="6" fill="#E2E8F0" opacity="0.65"></rect>
+        <rect x="28" y="130" width="75" height="85" rx="6" fill="#E2E8F0" opacity="0.55"></rect>
+        <rect x="125" y="140" width="70" height="75" rx="6" fill="#E2E8F0" opacity="0.55"></rect>
+        <rect x="270" y="120" width="95" height="80" rx="6" fill="#E2E8F0" opacity="0.6"></rect>
+        <rect x="275" y="220" width="90" height="90" rx="6" fill="#E2E8F0" opacity="0.55"></rect>
+        <rect x="20" y="290" width="85" height="95" rx="6" fill="#E2E8F0" opacity="0.6"></rect>
+        <rect x="125" y="340" width="75" height="85" rx="6" fill="#E2E8F0" opacity="0.55"></rect>
+        <rect x="265" y="390" width="100" height="85" rx="6" fill="#E2E8F0" opacity="0.6"></rect>
+        <rect x="25" y="470" width="90" height="75" rx="6" fill="#E2E8F0" opacity="0.55"></rect>
+
+        <!-- Parks / Green Zones (الزوراء / حدائق) -->
+        <path d="M 15 220 Q 55 205 95 230 L 90 275 Q 45 280 15 265 Z" fill="#DCFCE7"></path>
+        <path d="M 285 320 Q 335 310 375 335 L 370 375 Q 320 385 280 365 Z" fill="#DCFCE7"></path>
+
+        <!-- Tigris River / Shatt al-Arab (نهر دجلة / شط العرب) -->
+        <path d="M 235 -20 C 205 120, 265 240, 225 380 C 190 500, 250 610, 210 760 L 258 760 C 292 610, 232 500, 268 380 C 308 240, 248 120, 278 -20 Z" fill="#BAE6FD"></path>
+        <path d="M 235 -20 C 205 120, 265 240, 225 380 C 190 500, 250 610, 210 760" stroke="#7DD3FC" stroke-width="2" fill="none"></path>
+
+        <!-- Secondary Streets Grid -->
+        <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none">
+          <path d="M -10 120 L 395 145"></path>
+          <path d="M -10 280 L 400 260"></path>
+          <path d="M -10 430 L 400 455"></path>
+          <path d="M -10 560 L 400 540"></path>
+          <path d="M 110 -10 L 105 640"></path>
+          <path d="M 310 -10 L 325 640"></path>
+        </g>
+
+        <!-- Major Iraqi Arterials & Bridges -->
+        <!-- طريق محمد القاسم -->
+        <path d="M 350 -10 L 295 260 L 265 560 L 245 720" stroke="#FDE68A" stroke-width="11" stroke-linecap="round" fill="none"></path>
+        <path d="M 350 -10 L 295 260 L 265 560 L 245 720" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 6" fill="none" opacity="0.55"></path>
+
+        <!-- شارع الرشيد -->
+        <path d="M 165 -10 C 160 150, 175 300, 160 470 L 145 640" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" fill="none"></path>
+
+        <!-- شارع 60 / جسر الجمهورية -->
+        <path d="M -10 355 L 400 375" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" fill="none"></path>
+
+        <!-- Roundabout (ساحة التحرير) -->
+        <circle cx="163" cy="363" r="16" fill="#F1F5F9" stroke="#FFFFFF" stroke-width="7"></circle>
+        <circle cx="163" cy="363" r="6" fill="#DCFCE7"></circle>
+
+        <!-- Street & Landmark Labels -->
+        <g font-family="Tajawal, sans-serif" font-weight="700" text-anchor="middle">
+          <!-- نهر دجلة -->
+          <text x="242" y="215" fill="#0369A1" font-size="11" transform="rotate(-8 242 215)">نهر دجلة</text>
+          <text x="234" y="510" fill="#0369A1" font-size="11" transform="rotate(10 234 510)">كورنيش شط العرب</text>
+
+          <!-- شارع الرشيد -->
+          <rect x="115" y="228" width="76" height="20" rx="10" fill="#FFFFFF" opacity="0.92"></rect>
+          <text x="153" y="242" fill="#0F172A" font-size="10.5">شارع الرشيد</text>
+
+          <!-- طريق محمد القاسم -->
+          <rect x="248" y="160" width="102" height="20" rx="10" fill="#FEF3C7" opacity="0.95"></rect>
+          <text x="299" y="174" fill="#92400E" font-size="10.5">طريق محمد القاسم</text>
+
+          <!-- شارع 60 -->
+          <rect x="44" y="346" width="60" height="20" rx="10" fill="#FFFFFF" opacity="0.92"></rect>
+          <text x="74" y="360" fill="#0F172A" font-size="10.5">شارع 60</text>
+
+          <!-- ساحة التحرير -->
+          <text x="163" y="392" fill="#334155" font-size="10">ساحة التحرير</text>
+        </g>
+
+        <!-- POI Map Pins (Gas station & Checkpoint) -->
+        <g transform="translate(82, 260)">
+          <circle cx="0" cy="0" r="14" fill="#FFFFFF"></circle>
+          <circle cx="0" cy="0" r="11" fill="#0D9488"></circle>
+          <circle cx="0" cy="0" r="4" fill="#FFFFFF"></circle>
+        </g>
+        <g transform="translate(298, 438)">
+          <circle cx="0" cy="0" r="14" fill="#FFFFFF"></circle>
+          <circle cx="0" cy="0" r="11" fill="#F59E0B"></circle>
+          <path d="M 0 -5 L 5 4 L -5 4 Z" fill="#0F172A"></path>
+        </g>
+
+        <!-- Glowing Blue User Location Puck -->
+        <g transform="translate(185, 455)">
+          <!-- Directional Cone -->
+          <path d="M 0 0 L -26 -54 A 58 58 0 0 1 26 -54 Z" fill="#2563EB" opacity="0.18"></path>
+          <!-- Outer Glow -->
+          <circle cx="0" cy="0" r="24" fill="#2563EB" opacity="0.22"></circle>
+          <!-- White Ring -->
+          <circle cx="0" cy="0" r="12" fill="#FFFFFF"></circle>
+          <!-- Blue Core -->
+          <circle cx="0" cy="0" r="8.5" fill="#2563EB"></circle>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Top Floating HUD: Search Bar + Quick Filter Chips -->
+    <header class="relative z-20 pt-10 px-page-margin flex flex-col gap-gutter-sm">
+      <!-- Floating Rounded Search Bar -->
+      <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="w-full flex items-center gap-gutter-sm px-3 py-2 rounded-full bg-light-surface text-light-on-surface shadow-lg border border-light-outline-variant">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCMllWvGUH6ncaFrDmuvshouV_scYkPJNAOIskbj8aWG1KoIHFJmOKGem1O73UDX0u_RZlWgfosft9bDdOqFpyQk3ZzENtUcoAX8pTg9Eqyw6pQgmjz_y6fliGanKCfmVm0yVhfpx8uuVc0qC0g6scAYSoX7DYWDiosDogaqfLGjL6CxooUYNfifcIfMR_w7aOOEywTN8VfT8DHw8rphdgKmD5_-40hgx2Y7ZgrVQKZLaCKiNCEAm56" alt="حساب السائق" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant shrink-0">
+        <input id="iraq-search-input" type="search" aria-label="ابحث في العراق" placeholder="ابحث في العراق... (شارع، منطقة، معلم)" class="flex-1 min-w-0 bg-transparent border-0 focus:ring-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant">
+        <button type="button" aria-label="بحث صوتي" class="w-9 h-9 rounded-full flex items-center justify-center text-teal-emerald hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
+        </button>
+      </form>
+
+      <!-- Horizontal Scrollable Quick-Filter Chips -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar py-1" role="region" aria-label="فلاتر سريعة">
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-light-surface text-light-on-surface shadow-md font-label text-label-sm whitespace-nowrap shrink-0 border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[18px] text-teal-emerald" aria-hidden="true">local_gas_station</span>
+          <span data-design-text-token="label-sm">محطات وقود</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-light-surface text-light-on-surface shadow-md font-label text-label-sm whitespace-nowrap shrink-0 border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[18px] text-crimson-alert" aria-hidden="true">local_hospital</span>
+          <span data-design-text-token="label-sm">مستشفيات</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-light-surface text-light-on-surface shadow-md font-label text-label-sm whitespace-nowrap shrink-0 border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[18px] text-amber-alert" aria-hidden="true">restaurant</span>
+          <span data-design-text-token="label-sm">مطاعم</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-light-surface text-light-on-surface shadow-md font-label text-label-sm whitespace-nowrap shrink-0 border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[18px] text-deep-navy" aria-hidden="true">security</span>
+          <span data-design-text-token="label-sm">سيطرات</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Middle & Bottom Container -->
+    <div class="relative z-20 flex flex-col gap-gutter-md mt-auto">
+
+      <!-- Right-side Floating Circular Action Buttons -->
+      <div class="px-page-margin flex justify-start">
+        <div class="flex flex-col items-center gap-3">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="طبقات الخريطة" class="w-12 h-12 rounded-full bg-light-surface text-light-on-surface shadow-lg border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">layers</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="موقعي" class="w-12 h-12 rounded-full bg-light-surface text-teal-emerald shadow-lg border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+          </button>
+
+          <button data-component-id="button-icon-alert" data-component-type="button" data-component-variant="icon" type="button" aria-label="إبلاغ" class="w-12 h-12 rounded-full bg-amber-alert text-deep-navy shadow-lg flex items-center justify-center hover:opacity-90">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Bottom Sheet: Saved Places & Recent Iraqi Destinations -->
+      <section class="w-full rounded-t-xl bg-light-surface text-light-on-surface shadow-2xl border-t border-light-outline-variant px-page-margin pt-3 pb-6 flex flex-col gap-gutter-md" aria-label="الأماكن المحفوظة والوجهات">
+        <!-- Drag Handle -->
+        <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto"></div>
+
+        <!-- Saved Places Header & Quick Row -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">الأماكن المحفوظة</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">عرض الكل</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <a href="#home" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-sm hover:bg-light-surface-container">
+              <div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">المنزل</h3>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant truncate">المنصور، بغداد</p>
+              </div>
+            </a>
+
+            <a href="#work" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-sm hover:bg-light-surface-container">
+              <div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">work</span>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">العمل</h3>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant truncate">الجادرية، شارع الجامعة</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Recent Iraqi Destinations -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">الوجهات الأخيرة</h3>
+
+          <div class="flex items-center justify-between py-2 border-b border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">history</span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface font-bold">بغداد - الكرادة داخل</p>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">قرب ساحة كهرمانة</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary tabular-nums">14.2 كم</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">history</span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface font-bold">البصرة - العشار</p>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">كورنيش شط العرب</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">4.8 كم</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+</body></html>

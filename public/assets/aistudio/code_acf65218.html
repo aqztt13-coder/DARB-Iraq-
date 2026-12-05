@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARB Iraq – دَرْب | وضع الملاحة المباشرة</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-emerald': '#0D9488',
+        'deep-navy': '#0F172A',
+        'amber-alert': '#F59E0B',
+        'crimson-alert': '#EF4444',
+        'gps-blue': '#2563EB',
+        'map-land': '#F1F5F9',
+        'map-park': '#DCFCE7',
+        'map-water': '#BAE6FD',
+        'map-road': '#FFFFFF',
+        'map-highway': '#FDE68A',
+        'map-night-land': '#0B1326',
+        'map-night-water': '#082F49',
+        'map-night-road': '#1E293B',
+        'map-night-highway': '#334155',
+        'light-primary': '#00685F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#008378',
+        'light-on-primary-container': '#F4FFFC',
+        'light-secondary': '#3F6560',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C2EBE3',
+        'light-on-secondary-container': '#456B66',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD7',
+        'light-on-error-container': '#930013',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDDB8',
+        'light-on-warning-container': '#2A1700',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#131B2E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#6BD8CB',
+        'dark-on-primary': '#003732',
+        'dark-primary-container': '#29A195',
+        'dark-on-primary-container': '#00211D',
+        'dark-secondary': '#A6CFC8',
+        'dark-on-secondary': '#0E3632',
+        'dark-secondary-container': '#274D48',
+        'dark-on-secondary-container': '#95BDB6',
+        'dark-error': '#FFB3AD',
+        'dark-on-error': '#68000A',
+        'dark-error-container': '#930013',
+        'dark-on-error-container': '#FFDAD7',
+        'dark-warning': '#FFB95F',
+        'dark-on-warning': '#472A00',
+        'dark-warning-container': '#653E00',
+        'dark-on-warning-container': '#FFDDB8',
+        'dark-background': '#0B1326',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0B1326',
+        'dark-surface-container-lowest': '#060E20',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#283548',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Tajawal"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-map-night-land text-dark-on-surface font-body">
+  <div class="relative min-h-[884px] w-full overflow-hidden flex flex-col justify-between bg-map-night-land" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- High-Contrast Dark Night-Driving Map -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none">
+      <svg viewBox="0 0 390 884" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="884" fill="#0B1326"></rect>
+
+        <!-- Subtle Dark Blocks -->
+        <rect x="20" y="180" width="95" height="100" rx="8" fill="#131B2E"></rect>
+        <rect x="275" y="190" width="95" height="110" rx="8" fill="#131B2E"></rect>
+        <rect x="25" y="450" width="85" height="110" rx="8" fill="#131B2E"></rect>
+        <rect x="280" y="440" width="90" height="110" rx="8" fill="#131B2E"></rect>
+
+        <!-- Dark Tigris Channel -->
+        <path d="M 325 140 C 310 300, 345 480, 320 740 L 365 740 C 390 480, 355 300, 370 140 Z" fill="#082F49"></path>
+
+        <!-- Night Roads -->
+        <g stroke="#1E293B" stroke-width="12" stroke-linecap="round" fill="none">
+          <path d="M -10 360 L 400 360"></path>
+          <path d="M -10 530 L 400 530"></path>
+          <path d="M 195 120 L 195 780"></path>
+          <path d="M 90 120 L 90 780"></path>
+        </g>
+
+        <!-- Highway Arterial -->
+        <path d="M 195 360 L 400 360" stroke="#334155" stroke-width="18" stroke-linecap="round" fill="none"></path>
+        <path d="M 195 760 L 195 360" stroke="#334155" stroke-width="18" stroke-linecap="round" fill="none"></path>
+
+        <!-- Active Navigation Route in Bold Teal Emerald (#0D9488) -->
+        <path d="M 195 720 L 195 375 Q 195 360 212 360 L 385 360" stroke="#0D9488" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+        <path d="M 195 720 L 195 375 Q 195 360 212 360 L 385 360" stroke="#5EEAD4" stroke-width="2" stroke-dasharray="10 14" stroke-linecap="round" fill="none" opacity="0.7"></path>
+
+        <!-- Night Street Labels -->
+        <g font-family="Tajawal, sans-serif" font-weight="700" text-anchor="middle">
+          <rect x="235" y="325" width="94" height="22" rx="11" fill="#1E293B" stroke="#334155" stroke-width="1"></rect>
+          <text x="282" y="340" fill="#F8FAFC" font-size="11">شارع المنصور</text>
+
+          <rect x="148" y="485" width="94" height="22" rx="11" fill="#1E293B" stroke="#334155" stroke-width="1"></rect>
+          <text x="195" y="500" fill="#94A3B8" font-size="11">شارع 14 رمضان</text>
+        </g>
+
+        <!-- Navigation Arrow Puck -->
+        <g transform="translate(195, 610)">
+          <circle cx="0" cy="0" r="30" fill="#0D9488" opacity="0.25"></circle>
+          <circle cx="0" cy="0" r="20" fill="#0F172A" stroke="#0D9488" stroke-width="3"></circle>
+          <path d="M 0 -11 L 9 9 L 0 4 L -9 9 Z" fill="#FFFFFF"></path>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Top Bold Teal Instruction Banner -->
+    <header class="relative z-20 pt-10 px-page-margin">
+      <div class="w-full rounded-lg bg-light-primary text-light-on-primary shadow-2xl p-4 flex items-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-md bg-deep-navy/25 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[40px]" aria-hidden="true">turn_right</span>
+        </div>
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums">بعد 250 متر</span>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">اتجه يميناً نحو شارع المنصور</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Middle Side Controls: Floating Circular Speedometer Badge -->
+    <div class="relative z-20 px-page-margin my-auto flex justify-end items-end pt-36">
+      <div class="w-20 h-20 rounded-full bg-dark-surface-container border-2 border-dark-outline-variant shadow-2xl flex flex-col items-center justify-center">
+        <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-on-surface tabular-nums leading-none">65</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">كم/س</span>
+      </div>
+    </div>
+
+    <!-- Bottom Dark Navy Navigation Bar -->
+    <footer class="relative z-20 w-full rounded-t-xl bg-deep-navy text-dark-on-surface border-t border-dark-outline-variant px-page-margin pt-4 pb-7 flex items-center justify-between gap-gutter-md shadow-2xl">
+      <div class="flex items-center gap-gutter-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-primary tabular-nums">18 د</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant tabular-nums">11.4 كم • 4:20 م</span>
+        </div>
+      </div>
+
+      <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-5 py-3 rounded-full bg-light-error text-light-on-error font-label text-label-lg shadow-lg hover:opacity-90 transition-opacity duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        <span data-design-text-token="label-lg">إنهاء</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,73 @@
+name: Build DARB Iraq Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-apk-setup
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install existing project dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install pinned Capacitor 8 packages
+        run: bun add --no-save --exact @capacitor/core@8.6.3 @capacitor/android@8.6.3 @capacitor/cli@8.6.3
+
+      - name: Build the existing web app
+        run: bun run build
+
+      - name: Generate Android project
+        run: ./node_modules/.bin/cap add android
+
+      - name: Add Android location permissions
+        run: node scripts/patch-android-manifest.mjs
+
+      - name: Sync web app into Android project
+        run: ./node_modules/.bin/cap sync android
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: darb-iraq-android-debug-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

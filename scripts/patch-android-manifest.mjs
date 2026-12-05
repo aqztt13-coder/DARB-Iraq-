@@ -23,13 +23,13 @@ for (const permission of permissions) {
     continue;
   }
 
-  if (!/<manifest\\b[^>]*>/.test(manifest)) {
+  if (!/<manifest\b[^>]*>/.test(manifest)) {
     throw new Error('AndroidManifest.xml does not contain a valid <manifest> root.');
   }
 
   manifest = manifest.replace(
-    /(<manifest\\b[^>]*>)/,
-    `$1\\n    ${permissionTag}`,
+    /(<manifest\b[^>]*>)/,
+    `$1\n    ${permissionTag}`,
   );
 }
 

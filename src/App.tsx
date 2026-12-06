@@ -284,7 +284,7 @@ export default function App() {
     // Safety timer in case sandboxed iframe blocks GPS without firing error callback promptly
     const safetyTimer = window.setTimeout(() => {
       void triggerIpLocationFallback();
-    }, 5000);
+    }, 8000);
 
     try {
       geo.getCurrentPosition(
@@ -312,7 +312,7 @@ export default function App() {
           window.clearTimeout(safetyTimer);
           void triggerIpLocationFallback();
         },
-        { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 }
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
       );
     } catch {
       window.clearTimeout(safetyTimer);
@@ -1000,7 +1000,7 @@ export default function App() {
           );
         }
       },
-      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }
       );
     } catch {
       pushToast('info', 'بدأت الملاحة. يمكنك استعراض الخطوات باستخدام أسهم التوجيه.');

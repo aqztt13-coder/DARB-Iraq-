@@ -8,6 +8,7 @@ import {
   Layers,
   Minus,
   Moon,
+  MoreHorizontal,
   Plus,
   Satellite,
   Sun,
@@ -44,6 +45,7 @@ export const FloatingMapControls: React.FC<FloatingMapControlsProps> = ({
   onOpenReport,
 }) => {
   const [showLayerMenu, setShowLayerMenu] = useState(false);
+  const [showMoreControls, setShowMoreControls] = useState(false);
 
   const layerOptions: Array<{ id: MapLayerMode; label: string; icon: React.ReactNode }> = [
     { id: 'standard', label: 'عادي', icon: <Sun className="w-4 h-4" aria-hidden="true" /> },
@@ -142,46 +144,62 @@ export const FloatingMapControls: React.FC<FloatingMapControlsProps> = ({
         </button>
       </div>
 
-      {/* Offline Maps Manager ("الخرائط أوفلاين") */}
+      {/* Secondary actions are grouped to keep the map clear */}
       <button
         type="button"
-        onClick={onOpenOfflineMaps}
-        aria-label="الخرائط أوفلاين"
-        title="الخرائط أوفلاين"
-        className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-slate-900/95 text-[#0F172A] dark:text-[#6BD8CB] shadow-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        onClick={() => setShowMoreControls((value) => !value)}
+        aria-label="المزيد من أدوات الخريطة"
+        aria-expanded={showMoreControls}
+        className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 shadow-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center"
       >
-        <CloudDownload className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-        {offlinePacksCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0D9488] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums shadow">
-            {offlinePacksCount}
-          </span>
-        )}
+        <MoreHorizontal className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
       </button>
 
-      {/* Park Car ("ركنت سيارتي") */}
-      <button
-        type="button"
-        onClick={onParkCar}
-        aria-label="ركنت سيارتي"
-        title="ركنت سيارتي"
-        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full shadow-lg border flex items-center justify-center transition-colors ${
-          hasParkedCar
-            ? 'bg-[#0F172A] text-[#6BD8CB] border-[#0D9488]'
-            : 'bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
-        }`}
-      >
-        <Car className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-      </button>
+      {showMoreControls && (
+        <>
+          {/* Offline Maps Manager */}
+          <button
+            type="button"
+            onClick={onOpenOfflineMaps}
+            aria-label="الخرائط أوفلاين"
+            title="الخرائط أوفلاين"
+            className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-slate-900/95 text-[#0F172A] dark:text-[#6BD8CB] shadow-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center"
+          >
+            <CloudDownload className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+            {offlinePacksCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0D9488] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums shadow">
+                {offlinePacksCount}
+              </span>
+            )}
+          </button>
 
-      {/* Report Road Alert CTA */}
-      <button
-        type="button"
-        onClick={onOpenReport}
-        aria-label="إبلاغ عن الطريق"
-        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#F59E0B] text-[#0F172A] shadow-xl flex items-center justify-center hover:brightness-95 active:scale-95 transition-all"
-      >
-        <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-      </button>
+          {/* Park Car */}
+          <button
+            type="button"
+            onClick={onParkCar}
+            aria-label="ركنت سيارتي"
+            title="ركنت سيارتي"
+            className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full shadow-lg border flex items-center justify-center transition-colors ${
+              hasParkedCar
+                ? 'bg-[#0F172A] text-[#6BD8CB] border-[#0D9488]'
+                : 'bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <Car className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+          </button>
+
+          {/* Report Road Alert */}
+          <button
+            type="button"
+            onClick={onOpenReport}
+            aria-label="إبلاغ عن الطريق"
+            title="إبلاغ عن الطريق"
+            className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#F59E0B] text-[#0F172A] shadow-xl flex items-center justify-center"
+          >
+            <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+          </button>
+        </>
+      )}
     </div>
   );
 };

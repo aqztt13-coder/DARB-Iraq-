@@ -3,6 +3,18 @@ import { IRAQ_GOVERNORATES, searchLocalIraqDirectory } from '../data/iraqPlaces'
 import { isInsideIraq, translateOSRMManeuver } from '../utils/navigation';
 import { loadCachedIpLocation, saveCachedIpLocation } from '../utils/storage';
 
+const NEARBY_POI_CACHE_TTL_MS = 3 * 60 * 1000;
+const nearbyPoiCache = new Map<string, { savedAt: number; results: PlaceResult[] }>();
+
+function getNearbyPoiCacheKey(
+  category: POICategory,
+  bounds: { south: number; west: number; north: number; east: number }
+): string {
+  return [category, bounds.south, bounds.west, bounds.north, bounds.east]
+    .map((value) => typeof value === 'number' ? value.toFixed(2) : value)
+    .join(':');
+}
+
 export class GeoApiError extends Error {
   readonly code: 'RATE_LIMIT' | 'NETWORK' | 'NO_ROUTE' | 'OUTSIDE_IRAQ';
 
@@ -226,6 +238,12 @@ export async function fetchNearbyPOIs(
   const n = Math.min(37.6, centerLat + latSpan / 2);
   const w = Math.max(38.5, centerLng - lngSpan / 2);
   const e = Math.min(48.9, centerLng + lngSpan / 2);
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  const cacheKey = getNearbyPoiCacheKey(category, { south: s, west: w, north: n, east: e });
+  const cachedPoiResults = nearbyPoiCache.get(cacheKey);
+  if (cachedPoiResults && Date.now() - cachedPoiResults.savedAt < NEARBY_POI_CACHE_TTL_MS) {
+    return cachedPoiResults.results;
+  }
   const overpassQuery = `[out:json][timeout:8];(node${meta.overpassFilter}(${s},${w},${n},${e});way${meta.overpassFilter}(${s},${w},${n},${e}););out center 18;`;
 
   const parseOverpass = (elements: OverpassElement[]): PlaceResult[] =>
@@ -257,7 +275,7 @@ export async function fetchNearbyPOIs(
   try {
     const requests = endpoints.map(async (endpoint) => {
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 8500);
+      const timeoutId = window.setTimeout(() => controller.abort(), 5500);
       const forwardAbort = () => controller.abort();
       signal?.addEventListener('abort', forwardAbort, { once: true });
       try {
@@ -281,7 +299,13 @@ export async function fetchNearbyPOIs(
 
     // Use the first endpoint that returns actual results; a slow public mirror
     // must not block a faster one.
-    return await Promise.any(requests);
+    const results = await Promise.any(requests);
+    nearbyPoiCache.set(cacheKey, { savedAt: Date.now(), results });
+    if (nearbyPoiCache.size > 50) {
+      const oldestKey = nearbyPoiCache.keys().next().value;
+      if (oldestKey) nearbyPoiCache.delete(oldestKey);
+    }
+    return results;
   } catch (err) {
     if (signal?.aborted || (err as Error).name === 'AbortError') throw err;
     // If both Overpass mirrors fail, use the bounded Nominatim fallback below.
@@ -302,7 +326,7 @@ export async function fetchNearbyPOIs(
     }
     if (!nomResp.ok) throw new GeoApiError('NETWORK', 'تعذر تحميل الأماكن القريبة حالياً.');
     const nomItems = (await nomResp.json()) as NominatimItem[];
-    return nomItems
+    const fallbackResults = nomItems
       .map((item): PlaceResult | null => {
         const lat = Number.parseFloat(item.lat);
         const lng = Number.parseFloat(item.lon);
@@ -318,6 +342,10 @@ export async function fetchNearbyPOIs(
         };
       })
       .filter((x): x is PlaceResult => x !== null);
+    if (fallbackResults.length > 0) {
+      nearbyPoiCache.set(cacheKey, { savedAt: Date.now(), results: fallbackResults });
+    }
+    return fallbackResults;
   } finally {
     window.clearTimeout(fallbackTimeout);
     signal?.removeEventListener('abort', forwardFallbackAbort);

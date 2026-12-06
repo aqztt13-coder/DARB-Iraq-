@@ -119,6 +119,8 @@ export default function App() {
   const locationRequestRef = useRef(false);
   const routeRequestIdRef = useRef(0);
   const routeAbortControllerRef = useRef<AbortController | null>(null);
+  const poiAbortControllerRef = useRef<AbortController | null>(null);
+  const poiRequestIdRef = useRef(0);
   const triggeredAlertIdsRef = useRef<Set<string>>(new Set());
   const radarDismissTimerRef = useRef<number | null>(null);
   const alertsRef = useRef<RoadAlert[]>([]);
@@ -585,24 +587,34 @@ export default function App() {
   // Quick POI Chips
   const handleTogglePOI = useCallback(
     async (category: POICategory) => {
+      poiAbortControllerRef.current?.abort();
+      poiAbortControllerRef.current = null;
+      const requestId = ++poiRequestIdRef.current;
+
       if (activePOI === category) {
         setActivePOI(null);
         setPoiResults([]);
+        setIsLoadingPOI(false);
         return;
       }
 
       const bounds = mapRef.current?.getBounds();
       if (!bounds) return;
 
+      const controller = new AbortController();
+      poiAbortControllerRef.current = controller;
       setActivePOI(category);
+      setPoiResults([]);
       setIsLoadingPOI(true);
       try {
-        const found = await fetchNearbyPOIs(category, bounds);
+        const found = await fetchNearbyPOIs(category, bounds, controller.signal);
+        if (requestId !== poiRequestIdRef.current) return;
         setPoiResults(found);
         if (found.length === 0) {
-          pushToast('info', 'لم يتم العثور على نتائج في نطاق العرض الحالي، جرّب تحريك الخريطة.');
+          pushToast('info', 'لم يتم العثور على نتائج في نطاق العرض الحالي، جرّب تقريب الخريطة.');
         }
       } catch (err) {
+        if (controller.signal.aborted || requestId !== poiRequestIdRef.current) return;
         const msg =
           err instanceof GeoApiError
             ? err.message
@@ -610,7 +622,10 @@ export default function App() {
         pushToast('error', msg);
         setPoiResults([]);
       } finally {
-        setIsLoadingPOI(false);
+        if (requestId === poiRequestIdRef.current) {
+          poiAbortControllerRef.current = null;
+          setIsLoadingPOI(false);
+        }
       }
     },
     [activePOI, pushToast]

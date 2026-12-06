@@ -40,6 +40,7 @@ let keepAliveTimer: number | null = null;
 const voiceListeners = new Set<(voices: SpeechSynthesisVoice[]) => void>();
 const speechQueue: Array<{ text: string; rate: number; volume: number }> = [];
 let isQueueSpeaking = false;
+let nativeArabicLang = 'ar-SA';
 
 export function isSpeechSynthesisSupported(): boolean {
   if (typeof window === 'undefined') return false;
@@ -70,8 +71,15 @@ export function hasCapacitorNativeTTS(): boolean {
 export async function prepareNativeArabicVoice(): Promise<boolean> {
   if (!hasCapacitorNativeTTS()) return hasArabicVoiceInstalled();
   try {
-    const result = await TextToSpeech.isLanguageSupported({ lang: 'ar-SA' });
-    if (result.supported) return true;
+    const result = await TextToSpeech.getSupportedLanguages();
+    const languages = Array.isArray(result.languages) ? result.languages : [];
+    const preferred = ARABIC_VOICE_PRIORITY
+      .map((prefix) => languages.find((lang) => lang.toLowerCase().startsWith(prefix)))
+      .find((lang): lang is string => Boolean(lang));
+    if (preferred) {
+      nativeArabicLang = preferred;
+      return true;
+    }
     await TextToSpeech.openInstall();
     return false;
   } catch {
@@ -179,7 +187,7 @@ export function getArabicVoiceStatus(): ArabicVoiceStatus {
       voicesLoaded: true,
       hasArabicVoice: true,
       voiceName: 'محرك تحويل النص إلى كلام في أندرويد',
-      voiceLang: 'ar-SA',
+      voiceLang: nativeArabicLang,
     };
   }
   const voices = getLoadedVoices();
@@ -439,7 +447,7 @@ export function speakArabic(text: string, options: SpeakArabicOptions = {}): boo
       }
       void TextToSpeech.speak({
         text: arabicOnlyText,
-        lang: 'ar-SA',
+        lang: nativeArabicLang,
         rate: options.speed === 'normal' || !options.speed ? 0.95 : rate,
         pitch: 1.0,
         volume,

@@ -104,6 +104,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setIsFocused(false);
         setShowGovernorates(false);
+        setShowSearchTools(false);
         setShowRecentPlaces(false);
         setShowPOIFilters(false);
       }
@@ -152,6 +153,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
               onFocus={() => {
                 setIsFocused(true);
                 setShowGovernorates(false);
+                setShowSearchTools(false);
               }}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="إلى أين؟ ابحث في العراق..."

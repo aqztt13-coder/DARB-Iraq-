@@ -11,7 +11,7 @@ import { RouteAndExploreSheet } from './components/RouteAndExploreSheet';
 import { SearchHUD } from './components/SearchHUD';
 import { SetPlaceModal } from './components/SetPlaceModal';
 import { VoiceSettingsModal } from './components/VoiceSettingsModal';
-import { IRAQ_GOVERNORATES } from './data/iraqPlaces';
+import { IRAQ_GOVERNORATES, searchLocalIraqDirectory } from './data/iraqPlaces';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   GeoApiError,
@@ -148,6 +148,7 @@ export default function App() {
 
   // Search & POI State
   const [searchQuery, setSearchQuery] = useState('');
+  const [submittedSearchQuery, setSubmittedSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PlaceResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -325,9 +326,9 @@ export default function App() {
     };
   }, []);
 
-  // Debounced Nominatim Search
+  // Remote Nominatim search runs only after an explicit submit. Local matches remain instant.
   useEffect(() => {
-    const trimmed = searchQuery.trim();
+    const trimmed = submittedSearchQuery.trim();
     if (!trimmed) {
       setSearchResults([]);
       setSearchError(null);
@@ -362,7 +363,20 @@ export default function App() {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [searchQuery, pushToast]);
+  }, [submittedSearchQuery, pushToast]);
+
+  const handleSearchQueryChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    setSubmittedSearchQuery('');
+    setSearchError(null);
+    setIsSearching(false);
+    setSearchResults(searchLocalIraqDirectory(value));
+  }, []);
+
+  const handleSubmitSearch = useCallback(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed) setSubmittedSearchQuery(trimmed);
+  }, [searchQuery]);
 
   const addRecentPlace = useCallback((place: PlaceResult) => {
     setRecentPlaces((prev) => {

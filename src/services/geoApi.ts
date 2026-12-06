@@ -216,39 +216,20 @@ export async function fetchNearbyPOIs(
   signal?: AbortSignal
 ): Promise<PlaceResult[]> {
   const meta = CATEGORY_META[category];
-  // Clamp query box to Iraq and limit span to avoid huge Overpass timeouts when zoomed out
-  const latSpan = Math.min(1.2, Math.max(0.06, bounds.north - bounds.south));
-  const lngSpan = Math.min(1.2, Math.max(0.06, bounds.east - bounds.west));
+  // Query a focused area around the visible map center instead of a very large
+  // bounding box; this reduces Overpass load and returns nearby services faster.
   const centerLat = (bounds.north + bounds.south) / 2;
   const centerLng = (bounds.east + bounds.west) / 2;
-
+  const latSpan = Math.min(0.45, Math.max(0.04, bounds.north - bounds.south));
+  const lngSpan = Math.min(0.45, Math.max(0.04, bounds.east - bounds.west));
   const s = Math.max(28.8, centerLat - latSpan / 2);
   const n = Math.min(37.6, centerLat + latSpan / 2);
   const w = Math.max(38.5, centerLng - lngSpan / 2);
   const e = Math.min(48.9, centerLng + lngSpan / 2);
+  const overpassQuery = `[out:json][timeout:8];(node${meta.overpassFilter}(${s},${w},${n},${e});way${meta.overpassFilter}(${s},${w},${n},${e}););out center 18;`;
 
-  const overpassQuery = `[out:json][timeout:10];(node${meta.overpassFilter}(${s},${w},${n},${e});way${meta.overpassFilter}(${s},${w},${n},${e}););out center 25;`;
-
-  try {
-    const response = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-      },
-      body: `data=${encodeURIComponent(overpassQuery)}`,
-    });
-
-    if (response.status === 429) {
-      throw new GeoApiError('RATE_LIMIT', 'خدمة الأماكن القريبة مزدحمة مؤقتاً');
-    }
-    if (!response.ok) {
-      throw new Error(`Overpass status ${response.status}`);
-    }
-
-    const json = (await response.json()) as { elements?: OverpassElement[] };
-    const elements = json.elements ?? [];
-    const results: PlaceResult[] = elements
+  const parseOverpass = (elements: OverpassElement[]): PlaceResult[] =>
+    elements
       .map((el): PlaceResult | null => {
         const lat = el.lat ?? el.center?.lat;
         const lng = el.lon ?? el.center?.lon;
@@ -268,40 +249,79 @@ export async function fetchNearbyPOIs(
       })
       .filter((x): x is PlaceResult => x !== null);
 
-    if (results.length > 0) {
-      return results.slice(0, 25);
-    }
+  const endpoints = [
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
+  ];
+
+  try {
+    const requests = endpoints.map(async (endpoint) => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 8500);
+      const forwardAbort = () => controller.abort();
+      signal?.addEventListener('abort', forwardAbort, { once: true });
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: `data=${encodeURIComponent(overpassQuery)}`,
+        });
+        if (response.status === 429) throw new GeoApiError('RATE_LIMIT', 'خدمة الأماكن القريبة مزدحمة مؤقتاً');
+        if (!response.ok) throw new Error(`Overpass status ${response.status}`);
+        const json = (await response.json()) as { elements?: OverpassElement[] };
+        const results = parseOverpass(json.elements ?? []);
+        if (results.length === 0) throw new Error('No nearby places returned');
+        return results;
+      } finally {
+        window.clearTimeout(timeoutId);
+        signal?.removeEventListener('abort', forwardAbort);
+      }
+    });
+
+    // Use the first endpoint that returns actual results; a slow public mirror
+    // must not block a faster one.
+    return await Promise.any(requests);
   } catch (err) {
-    if ((err as Error).name === 'AbortError') throw err;
-    // Fallback to Nominatim bounded viewbox search
+    if (signal?.aborted || (err as Error).name === 'AbortError') throw err;
+    // If both Overpass mirrors fail, use the bounded Nominatim fallback below.
   }
 
-  // Nominatim fallback within viewbox
-  const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=iq&bounded=1&viewbox=${w},${n},${e},${s}&accept-language=ar&addressdetails=1&limit=15&q=${encodeURIComponent(meta.nominatimQuery)}`;
-  const nomResp = await fetch(nomUrl, { signal, headers: { Accept: 'application/json' } });
-  if (nomResp.status === 429) {
-    throw new GeoApiError('RATE_LIMIT', 'تم تجاوز حد الطلبات المؤقت، يرجى المحاولة بعد ثوانٍ.');
+  const fallbackController = new AbortController();
+  const fallbackTimeout = window.setTimeout(() => fallbackController.abort(), 6500);
+  const forwardFallbackAbort = () => fallbackController.abort();
+  signal?.addEventListener('abort', forwardFallbackAbort, { once: true });
+  try {
+    const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=iq&bounded=1&viewbox=${w},${n},${e},${s}&accept-language=ar&addressdetails=1&limit=10&q=${encodeURIComponent(meta.nominatimQuery)}`;
+    const nomResp = await fetch(nomUrl, {
+      signal: fallbackController.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (nomResp.status === 429) {
+      throw new GeoApiError('RATE_LIMIT', 'تم تجاوز حد الطلبات المؤقت، يرجى المحاولة بعد ثوانٍ.');
+    }
+    if (!nomResp.ok) throw new GeoApiError('NETWORK', 'تعذر تحميل الأماكن القريبة حالياً.');
+    const nomItems = (await nomResp.json()) as NominatimItem[];
+    return nomItems
+      .map((item): PlaceResult | null => {
+        const lat = Number.parseFloat(item.lat);
+        const lng = Number.parseFloat(item.lon);
+        if (!isInsideIraq(lat, lng)) return null;
+        return {
+          id: `nom-poi-${item.place_id}`,
+          name: formatNominatimTitle(item) || meta.fallbackName,
+          subtitle: formatNominatimSubtitle(item),
+          lat,
+          lng,
+          category,
+          source: 'nominatim',
+        };
+      })
+      .filter((x): x is PlaceResult => x !== null);
+  } finally {
+    window.clearTimeout(fallbackTimeout);
+    signal?.removeEventListener('abort', forwardFallbackAbort);
   }
-  if (!nomResp.ok) {
-    throw new GeoApiError('NETWORK', 'تعذر تحميل الأماكن القريبة حالياً.');
-  }
-  const nomItems = (await nomResp.json()) as NominatimItem[];
-  return nomItems
-    .map((item): PlaceResult | null => {
-      const lat = Number.parseFloat(item.lat);
-      const lng = Number.parseFloat(item.lon);
-      if (!isInsideIraq(lat, lng)) return null;
-      return {
-        id: `nom-poi-${item.place_id}`,
-        name: formatNominatimTitle(item) || meta.fallbackName,
-        subtitle: formatNominatimSubtitle(item),
-        lat,
-        lng,
-        category,
-        source: 'nominatim',
-      };
-    })
-    .filter((x): x is PlaceResult => x !== null);
 }
 
 interface OSRMStepRaw {

@@ -1716,7 +1716,8 @@ export default function App() {
         <>
           <SearchHUD
             query={searchQuery}
-            onQueryChange={setSearchQuery}
+            onQueryChange={handleSearchQueryChange}
+            onSubmitSearch={handleSubmitSearch}
             results={searchResults}
             recentPlaces={recentPlaces}
             isSearching={isSearching}
@@ -1728,7 +1729,12 @@ export default function App() {
             onSelectGovernorate={handleSelectGovernorate}
             onTogglePOI={handleTogglePOI}
             onOpenImportPlace={() => setIsImportModalOpen(true)}
-            onClearSearch={() => setSearchQuery('')}
+            onClearSearch={() => {
+              setSearchQuery('');
+              setSubmittedSearchQuery('');
+              setSearchResults([]);
+              setSearchError(null);
+            }}
           />
 
           <RouteAndExploreSheet

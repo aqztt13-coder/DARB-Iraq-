@@ -110,6 +110,7 @@ export const NavigationModeHUD: React.FC<NavigationModeHUDProps> = ({
 }) => {
   const [isHudMirrorMode, setIsHudMirrorMode] = useState(false);
   const [isQuickBarOpen, setIsQuickBarOpen] = useState(false);
+  const [showVoiceDetails, setShowVoiceDetails] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<ArabicVoiceStatus>(() => getArabicVoiceStatus());
 
   useEffect(() => {
@@ -223,106 +224,112 @@ export const NavigationModeHUD: React.FC<NavigationModeHUDProps> = ({
             )}
           </div>
 
-          {/* Voice Mute/Unmute + Test Arabic Voice + HUD Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={onToggleVoiceMute}
-                aria-label={isVoiceMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
-                aria-pressed={!isVoiceMuted}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0F172A]/35 hover:bg-[#0F172A]/50 text-xs font-bold transition-colors"
-              >
-                {isVoiceMuted ? (
-                  <>
-                    <VolumeX className="w-4 h-4 text-rose-300" aria-hidden="true" />
-                    <span>تشغيل الصوت</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-4 h-4 text-teal-200" aria-hidden="true" />
-                    <span>كتم الصوت</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={onTestVoice}
-                className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold transition-colors"
-              >
-                اختبار الصوت العربي
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={onOpenVoiceSettings}
-                aria-label="إعدادات الصوت"
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
-              >
-                <Settings className="w-4 h-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsHudMirrorMode(true)}
-                aria-label="تفعيل وضع العرض على الزجاج الأمامي HUD"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-[#6BD8CB] text-xs font-extrabold transition-colors"
-              >
-                <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>HUD</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Speech Speed Quick Selector Row */}
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-teal-100 font-bold">سرعة التوجيه:</span>
-            <div
-              role="radiogroup"
-              aria-label="سرعة النطق في الملاحة"
-              className="flex items-center gap-1 bg-[#0F172A]/30 p-0.5 rounded-full"
+          {/* Compact controls; secondary voice options are revealed on demand */}
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/15">
+            <button
+              type="button"
+              onClick={onToggleVoiceMute}
+              aria-label={isVoiceMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
+              aria-pressed={!isVoiceMuted}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0F172A]/35 hover:bg-[#0F172A]/50 text-xs font-bold transition-colors"
             >
-              {SPEED_PRESET_LABELS.map((opt) => {
-                const active = voicePreferences.speed === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => onChangeVoiceSpeed(opt.id)}
-                    className={`px-2.5 py-0.5 rounded-full font-bold transition-colors ${
-                      active
-                        ? 'bg-white text-[#0F172A]'
-                        : 'text-teal-100 hover:bg-white/10'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
+              {isVoiceMuted ? (
+                <>
+                  <VolumeX className="w-4 h-4 text-rose-300" aria-hidden="true" />
+                  <span>تشغيل الصوت</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-4 h-4 text-teal-200" aria-hidden="true" />
+                  <span>كتم الصوت</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              aria-expanded={showVoiceDetails}
+              onClick={() => setShowVoiceDetails((value) => !value)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold"
+            >
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{showVoiceDetails ? 'إخفاء الخيارات' : 'خيارات الصوت'}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showVoiceDetails ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
           </div>
 
-          {/* Detected Voice Status / No-Arabic-Voice Warning */}
-          <div
-            data-testid="hud-voice-status"
-            className="text-[11px] font-medium leading-snug px-2.5 py-1.5 rounded-xl bg-[#0F172A]/30 text-teal-50 border border-white/10"
-          >
-            {voiceStatus.hasArabicVoice ? (
-              <span>
-                الصوت المستخدم:{' '}
-                <strong className="font-bold text-white">
-                  {voiceStatus.voiceName ?? 'العربية (ar-SA)'}
-                </strong>
-              </span>
-            ) : (
-              <span className="text-amber-200">الصوت العربي غير جاهز — افتح إعدادات الصوت لإكمال التثبيت</span>
-            )}
-          </div>
+          {showVoiceDetails && (
+            <div className="flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onTestVoice}
+                    className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold"
+                  >
+                    اختبار الصوت العربي
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenVoiceSettings}
+                    aria-label="إعدادات الصوت"
+                    className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"
+                  >
+                    <Settings className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsHudMirrorMode(true)}
+                    aria-label="تفعيل وضع العرض على الزجاج الأمامي HUD"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-[#6BD8CB] text-xs font-extrabold"
+                  >
+                    <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>HUD</span>
+                  </button>
+                </div>
+                <div className="flex items-center gap-2 text-[11px]">
+                  <span className="text-teal-100 font-bold">سرعة التوجيه:</span>
+                  <div
+                    role="radiogroup"
+                    aria-label="سرعة النطق في الملاحة"
+                    className="flex items-center gap-1 bg-[#0F172A]/30 p-0.5 rounded-full"
+                  >
+                    {SPEED_PRESET_LABELS.map((opt) => {
+                      const active = voicePreferences.speed === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => onChangeVoiceSpeed(opt.id)}
+                          className={`px-2.5 py-0.5 rounded-full font-bold transition-colors ${
+                            active ? 'bg-white text-[#0F172A]' : 'text-teal-100 hover:bg-white/10'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+              <div
+                data-testid="hud-voice-status"
+                className="text-[11px] font-medium leading-snug px-2.5 py-1.5 rounded-xl bg-[#0F172A]/30 text-teal-50 border border-white/10"
+              >
+                {voiceStatus.hasArabicVoice ? (
+                  <span>
+                    الصوت المستخدم:{' '}
+                    <strong className="font-bold text-white">
+                      {voiceStatus.voiceName ?? 'العربية (ar-SA)'}
+                    </strong>
+                  </span>
+                ) : (
+                  <span className="text-amber-200">الصوت العربي غير جاهز — افتح إعدادات الصوت لإكمال التثبيت</span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 300m Proximity Voice Radar Red Warning Banner */}

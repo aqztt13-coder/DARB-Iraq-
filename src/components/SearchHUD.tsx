@@ -202,7 +202,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
               <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
             </button>
             {showSearchTools && (
-              <div className="absolute top-full left-0 mt-2 min-w-[190px] p-2 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col gap-1 z-50">
+              <div className="absolute top-full left-0 mt-2 min-w-[220px] max-w-[min(88vw,320px)] max-h-[65vh] overflow-y-auto p-2 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col gap-1 z-50">
                 <button
                   type="button"
                   onClick={() => {
@@ -228,6 +228,48 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
                 </button>
                 <div className="px-2 py-1">
                   <PWAInstallButton />
+                </div>
+                <div className="my-1 border-t border-slate-200 dark:border-slate-700" />
+                {recentPlaces.length > 0 && (
+                  <div className="px-1">
+                    <button type="button" onClick={() => setShowRecentPlaces((value) => !value)}
+                      aria-expanded={showRecentPlaces}
+                      className="w-full px-2 py-2 rounded-lg text-right text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                      الوجهات الأخيرة ({recentPlaces.length})
+                    </button>
+                    {showRecentPlaces && (
+                      <div className="mt-1 max-h-32 overflow-y-auto flex flex-col gap-1">
+                        {recentPlaces.slice(0, 5).map((recent) => (
+                          <button key={`menu-recent-${recent.id}`} type="button"
+                            onClick={() => { onSelectRecentPlace(recent); setShowSearchTools(false); }}
+                            className="w-full px-2.5 py-2 rounded-lg text-right text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">
+                            {recent.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div className="px-1">
+                  <button type="button" onClick={() => setShowPOIFilters((value) => !value)}
+                    aria-expanded={showPOIFilters}
+                    className="w-full px-2 py-2 rounded-lg text-right text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    الأماكن والخدمات القريبة {activePOI ? '•' : ''}
+                  </button>
+                  {showPOIFilters && (
+                    <div className="grid grid-cols-2 gap-1 mt-1">
+                      {POI_CHIPS.map((chip) => {
+                        const isActive = activePOI === chip.id;
+                        return (
+                          <button key={chip.id} type="button" aria-pressed={isActive}
+                            onClick={() => { onTogglePOI(chip.id); setShowSearchTools(false); }}
+                            className={`px-2 py-2 rounded-lg text-[11px] font-bold text-center border ${isActive ? chip.activeColor : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}`}>
+                            {chip.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -324,87 +366,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
         )}
       </div>
 
-      {/* Recent destinations are available on demand without occupying the map by default */}
-      {!showDropdown && !showGovernorates && recentPlaces.length > 0 && (
-        <div className="pointer-events-auto flex flex-col items-start gap-2">
-          <button
-            type="button"
-            aria-expanded={showRecentPlaces}
-            onClick={() => setShowRecentPlaces((value) => !value)}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-md text-xs font-bold"
-          >
-            <History className="w-3.5 h-3.5 text-[#0D9488]" aria-hidden="true" />
-            <span>الوجهات الأخيرة</span>
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showRecentPlaces ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-          {showRecentPlaces && (
-            <div
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[92vw] py-0.5"
-              role="region"
-              aria-label="الوجهات الأخيرة للوصول السريع"
-              data-testid="search-recent-destinations"
-            >
-              {recentPlaces.slice(0, 4).map((recent) => (
-                <button
-                  key={`quick-${recent.id}`}
-                  type="button"
-                  onClick={() => onSelectRecentPlace(recent)}
-                  aria-label={`التوجيه السريع إلى ${recent.name}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#0D9488] text-xs font-bold whitespace-nowrap shrink-0 shadow-sm transition-colors"
-                >
-                  <History className="w-3.5 h-3.5 text-[#0D9488] shrink-0" aria-hidden="true" />
-                  <span className="truncate max-w-[140px]">{recent.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
-      {/* POI filters stay collapsed so the map remains visible */}
-      <div className="pointer-events-auto flex flex-col items-start gap-2">
-        <button
-          type="button"
-          aria-expanded={showPOIFilters}
-          onClick={() => setShowPOIFilters((value) => !value)}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-md text-xs font-bold"
-        >
-          <span>الأماكن والخدمات</span>
-          {activePOI && <span className="w-2 h-2 rounded-full bg-[#0D9488]" aria-label="فلتر نشط" />}
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showPOIFilters ? 'rotate-180' : ''}`} aria-hidden="true" />
-        </button>
-        {showPOIFilters && (
-          <div
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-[92vw] lg:max-w-[700px] py-0.5"
-            role="region"
-            aria-label="فلاتر الأماكن القريبة"
-          >
-            {POI_CHIPS.map((chip) => {
-              const isActive = activePOI === chip.id;
-              return (
-                <button
-                  key={chip.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => onTogglePOI(chip.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 shadow-md border transition-colors min-h-[38px] ${
-                    isActive
-                      ? chip.activeColor
-                      : 'bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {isActive && isLoadingPOI ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <span className={isActive ? '[&>svg]:text-current' : ''}>{chip.icon}</span>
-                  )}
-                  <span>{chip.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
     </header>
   );
 };

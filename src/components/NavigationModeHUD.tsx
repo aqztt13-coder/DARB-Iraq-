@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bike,
   Car,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Monitor,

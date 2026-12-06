@@ -102,6 +102,8 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setIsFocused(false);
         setShowGovernorates(false);
+        setShowRecentPlaces(false);
+        setShowPOIFilters(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);

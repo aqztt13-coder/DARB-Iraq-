@@ -98,6 +98,7 @@ import {
   formatTurnVoicePromptAr,
   getArabicVoiceStatus,
   initArabicVoiceLoader,
+  prepareNativeArabicVoice,
   playNavigationChime,
   speakArabic,
   stopArabicSpeech,
@@ -116,6 +117,7 @@ const ALERT_TYPE_LABELS: Record<RoadAlertType, string> = {
 export default function App() {
   const mapRef = useRef<IraqMapHandle | null>(null);
   const watchIdRef = useRef<number | null>(null);
+  const locationRequestRef = useRef(false);
   const triggeredAlertIdsRef = useRef<Set<string>>(new Set());
   const radarDismissTimerRef = useRef<number | null>(null);
   const alertsRef = useRef<RoadAlert[]>([]);
@@ -590,48 +592,70 @@ export default function App() {
     [activePOI, pushToast]
   );
 
-  // My Location Button
+  // My Location Button: try a quick network/cached fix first, then give GPS more time.
+  // Ignore repeated taps while a request is already running.
   const handleMyLocation = useCallback(() => {
     const geo = getSafeGeolocation();
     if (!geo) {
-      pushToast('error', 'متصفحك لا يدعم خدمة تحديد الموقع GPS.');
+      pushToast('error', 'خدمة الموقع غير متاحة. افتح التطبيق من جديد وتحقق من صلاحية الموقع.');
       return;
     }
+    if (locationRequestRef.current) return;
+    locationRequestRef.current = true;
 
-    try {
-      geo.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude, heading, speed } = pos.coords;
-          if (!isInsideIraq(latitude, longitude)) {
-            pushToast(
-              'warning',
-              'موقعك الحالي خارج حدود العراق. الخريطة مخصصة للعراق فقط.'
-            );
-            mapRef.current?.recenterIraq();
-            return;
-          }
-          setUserLocation({ lat: latitude, lng: longitude });
-          setLocationSource('gps');
-          setIpOriginLabel(null);
-          if (typeof heading === 'number' && !Number.isNaN(heading)) setUserHeading(heading);
-          if (typeof speed === 'number' && !Number.isNaN(speed)) setSpeedKmh(Math.max(0, speed * 3.6));
-          mapRef.current?.flyTo(latitude, longitude, 16);
-          pushToast('success', 'تم تحديد موقعك الحالي بنجاح.');
-        },
-        (err) => {
-          if (err.code === err.PERMISSION_DENIED) {
-            pushToast('error', 'تم رفض صلاحية الموقع. يرجى السماح بالوصول إلى GPS من إعدادات المتصفح.');
-          } else if (err.code === err.TIMEOUT) {
-            pushToast('warning', 'انتهت مهلة تحديد الموقع، يرجى المحاولة مرة أخرى.');
-          } else {
-            pushToast('error', 'تعذر الحصول على إشارة GPS حالياً.');
-          }
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
-      );
-    } catch {
-      pushToast('error', 'تعذر الوصول إلى خدمة الموقع داخل نافذة المعاينة الحالية.');
-    }
+    const requestPosition = (options: PositionOptions) =>
+      new Promise<GeolocationPosition>((resolve, reject) => {
+        geo.getCurrentPosition(resolve, reject, options);
+      });
+
+    void (async () => {
+      try {
+        let pos: GeolocationPosition;
+        try {
+          pos = await requestPosition({
+            enableHighAccuracy: false,
+            timeout: 12000,
+            maximumAge: 60000,
+          });
+        } catch (firstError) {
+          const firstCode = (firstError as GeolocationPositionError)?.code;
+          if (firstCode === 1) throw firstError;
+          pos = await requestPosition({
+            enableHighAccuracy: true,
+            timeout: 25000,
+            maximumAge: 0,
+          });
+        }
+
+        const { latitude, longitude, heading, speed } = pos.coords;
+        if (!isInsideIraq(latitude, longitude)) {
+          pushToast('warning', 'الموقع المستلم خارج حدود العراق. تحقق من إعدادات الموقع ثم حاول مجدداً.');
+          mapRef.current?.recenterIraq();
+          return;
+        }
+
+        setUserLocation({ lat: latitude, lng: longitude });
+        setLocationSource('gps');
+        setIpOriginLabel(null);
+        if (typeof heading === 'number' && Number.isFinite(heading)) setUserHeading(heading);
+        if (typeof speed === 'number' && Number.isFinite(speed)) {
+          setSpeedKmh(Math.max(0, speed * 3.6));
+        }
+        mapRef.current?.flyTo(latitude, longitude, 16);
+        pushToast('success', 'تم تحديد موقعك بنجاح.');
+      } catch (error) {
+        const code = (error as GeolocationPositionError)?.code;
+        if (code === 1) {
+          pushToast('error', 'صلاحية الموقع مرفوضة. فعّل إذن الموقع للتطبيق من إعدادات الهاتف.');
+        } else if (code === 3) {
+          pushToast('warning', 'لم يصل GPS إلى موقع ثابت بعد. جرّب قرب نافذة أو في مكان مفتوح.');
+        } else {
+          pushToast('error', 'تعذر تحديد الموقع حالياً. تحقق من تشغيل خدمة الموقع في الهاتف.');
+        }
+      } finally {
+        locationRequestRef.current = false;
+      }
+    })();
   }, [pushToast]);
 
   // Turn-by-Turn Navigation Lifecycle + 300m Proximity Voice Radar
@@ -646,14 +670,24 @@ export default function App() {
     }
   }, []);
 
-  const handleTestArabicVoice = useCallback(() => {
+  const handleTestArabicVoice = useCallback(async () => {
     unlockAndroidAudio();
     const status = getArabicVoiceStatus();
-    if (!status.hasArabicVoice && (status.voicesLoaded || !status.supported)) {
-      playNavigationChime('info', voicePrefsRef.current.volume ?? 1);
+
+    if (status.isNative) {
+      const available = await prepareNativeArabicVoice();
+      if (!available) {
+        pushToast(
+          'warning',
+          'الصوت العربي غير جاهز بعد. إذا ظهرت شاشة تثبيت بيانات الصوت، أكمل تثبيت العربية ثم اضغط الاختبار مجدداً.'
+        );
+        return;
+      }
+    } else if (!status.hasArabicVoice && (status.voicesLoaded || !status.supported)) {
       pushToast('warning', NO_ARABIC_VOICE_WARNING);
       return;
     }
+
     const ok = speakArabic(
       'مرحباً بك في تطبيق دَرْب العراق، التوجيه الصوتي العربي يعمل بنجاح.',
       {
@@ -666,9 +700,7 @@ export default function App() {
     );
     pushToast(
       ok ? 'success' : 'warning',
-      ok
-        ? `تم تشغيل اختبار الصوت العربي (${status.voiceName ?? 'ar-SA'}).`
-        : NO_ARABIC_VOICE_WARNING
+      ok ? 'تم إرسال اختبار الصوت إلى محرك النطق العربي.' : NO_ARABIC_VOICE_WARNING
     );
   }, [pushToast]);
 

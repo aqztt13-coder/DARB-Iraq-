@@ -8,6 +8,7 @@ import {
   Link2,
   Loader2,
   MapPin,
+  MoreHorizontal,
   Navigation2,
   Search,
   Sparkles,
@@ -95,6 +96,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
   const [showGovernorates, setShowGovernorates] = useState(false);
   const [showPOIFilters, setShowPOIFilters] = useState(false);
   const [showRecentPlaces, setShowRecentPlaces] = useState(false);
+  const [showSearchTools, setShowSearchTools] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -183,37 +185,51 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
             </button>
           )}
 
-          {/* Import Google Maps / Waze quick button inside Search */}
-          <button
-            type="button"
-            onClick={() => {
-              setIsFocused(false);
-              setShowGovernorates(false);
-              onOpenImportPlace();
-            }}
-            aria-label="استيراد من Google Maps / Waze"
-            title="استيراد من Google Maps / Waze"
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-[#0D9488] dark:text-[#6BD8CB] hover:bg-teal-100 dark:hover:bg-teal-900 flex items-center justify-center shrink-0 transition-colors"
-          >
-            <Link2 className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          {/* 18 Governorates Quick Selector */}
-          <button
-            type="button"
-            onClick={() => {
-              setShowGovernorates((v) => !v);
-              setIsFocused(false);
-            }}
-            aria-label="اختر محافظة عراقية"
-            aria-expanded={showGovernorates}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0 whitespace-nowrap"
-          >
-            <span>المحافظات</span>
-            <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-
-          <PWAInstallButton />
+          {/* Secondary actions are grouped to keep the search bar uncluttered */}
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setShowSearchTools((value) => !value);
+                setShowGovernorates(false);
+              }}
+              aria-label="أدوات البحث الإضافية"
+              aria-expanded={showSearchTools}
+              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 flex items-center justify-center"
+            >
+              <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+            </button>
+            {showSearchTools && (
+              <div className="absolute top-full left-0 mt-2 min-w-[190px] p-2 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col gap-1 z-50">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSearchTools(false);
+                    setIsFocused(false);
+                    onOpenImportPlace();
+                  }}
+                  className="w-full px-3 py-2.5 rounded-xl text-right text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  استيراد رابط Google Maps / Waze
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSearchTools(false);
+                    setShowGovernorates((value) => !value);
+                    setIsFocused(false);
+                  }}
+                  aria-expanded={showGovernorates}
+                  className="w-full px-3 py-2.5 rounded-xl text-right text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  اختيار محافظة عراقية
+                </button>
+                <div className="px-2 py-1">
+                  <PWAInstallButton />
+                </div>
+              </div>
+            )}
+          </div>
         </form>
 
         {/* Autocomplete Results Dropdown */}

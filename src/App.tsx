@@ -118,6 +118,8 @@ export default function App() {
   const mapRef = useRef<IraqMapHandle | null>(null);
   const watchIdRef = useRef<number | null>(null);
   const locationRequestRef = useRef(false);
+  const routeRequestIdRef = useRef(0);
+  const routeAbortControllerRef = useRef<AbortController | null>(null);
   const triggeredAlertIdsRef = useRef<Set<string>>(new Set());
   const radarDismissTimerRef = useRef<number | null>(null);
   const alertsRef = useRef<RoadAlert[]>([]);
@@ -401,11 +403,23 @@ export default function App() {
     return null;
   }, [customOrigin, ipOriginLabel, locationSource, userLocation]);
 
+  const cancelPendingRoute = useCallback(() => {
+    routeRequestIdRef.current += 1;
+    routeAbortControllerRef.current?.abort();
+    routeAbortControllerRef.current = null;
+    setIsRouting(false);
+  }, []);
+
   const computeRoute = useCallback(
     async (
       origin: { lat: number; lng: number; label: string },
       dest: { lat: number; lng: number; label: string }
     ) => {
+      routeAbortControllerRef.current?.abort();
+      const controller = new AbortController();
+      routeAbortControllerRef.current = controller;
+      const requestId = ++routeRequestIdRef.current;
+
       setDestination(dest);
       setCustomOrigin(origin);
       setIsRouting(true);
@@ -413,23 +427,29 @@ export default function App() {
       setDestinationWeather(null);
       setActiveRouteIndex(0);
 
-      // Fetch destination live weather in parallel
-      fetchDestinationWeather(dest.lat, dest.lng)
+      fetchDestinationWeather(dest.lat, dest.lng, controller.signal)
         .then((weather) => {
-          if (weather) setDestinationWeather(weather);
+          if (requestId === routeRequestIdRef.current && weather) {
+            setDestinationWeather(weather);
+          }
         })
         .catch(() => {});
 
       try {
         const fetched = await fetchOSRMRoute(
           { lat: origin.lat, lng: origin.lng },
-          { lat: dest.lat, lng: dest.lng }
+          { lat: dest.lat, lng: dest.lng },
+          controller.signal
         );
+        if (requestId !== routeRequestIdRef.current) return;
         setRoutes(fetched);
         if (fetched[0]) {
           mapRef.current?.fitRoute(fetched[0].coordinates);
         }
       } catch (err) {
+        if ((err as Error).name === 'AbortError' || requestId !== routeRequestIdRef.current) {
+          return;
+        }
         const msg =
           err instanceof GeoApiError
             ? err.message
@@ -438,7 +458,10 @@ export default function App() {
         setRoutes([]);
         pushToast('error', msg);
       } finally {
-        setIsRouting(false);
+        if (requestId === routeRequestIdRef.current) {
+          routeAbortControllerRef.current = null;
+          setIsRouting(false);
+        }
       }
     },
     [pushToast]
@@ -447,6 +470,7 @@ export default function App() {
   // Handlers for Place Selection & Map Taps
   const handleSelectSearchPlace = useCallback(
     (place: PlaceResult) => {
+      cancelPendingRoute();
       setSelectedPin(place);
       setRoutes([]);
       setDestination(null);
@@ -454,11 +478,12 @@ export default function App() {
       addRecentPlace(place);
       mapRef.current?.flyTo(place.lat, place.lng, 15);
     },
-    [addRecentPlace]
+    [addRecentPlace, cancelPendingRoute]
   );
 
   const handleSelectGovernorate = useCallback(
     (gov: (typeof IRAQ_GOVERNORATES)[number]) => {
+      cancelPendingRoute();
       const place: PlaceResult = {
         id: `gov-${gov.id}`,
         name: `محافظة ${gov.nameAr}`,
@@ -473,12 +498,13 @@ export default function App() {
       setDestination(null);
       mapRef.current?.flyTo(gov.lat, gov.lng, 12);
     },
-    []
+    [cancelPendingRoute]
   );
 
   const handleMapClick = useCallback(
     async (lat: number, lng: number) => {
       if (isNavigating) return;
+      cancelPendingRoute();
 
       if (isPickingOriginFromMap) {
         setIsPickingOriginFromMap(false);
@@ -530,7 +556,7 @@ export default function App() {
         // Keep coordinate label cleanly
       }
     },
-    [computeRoute, isNavigating, isPickingOriginFromMap, pushToast]
+    [cancelPendingRoute, computeRoute, isNavigating, isPickingOriginFromMap, pushToast]
   );
 
   const handleRouteToPin = useCallback(
@@ -539,6 +565,7 @@ export default function App() {
       addRecentPlace(pin);
       const dest = { lat: pin.lat, lng: pin.lng, label: pin.name };
       if (!origin) {
+        cancelPendingRoute();
         setDestination(dest);
         setCustomOrigin(null);
         setRoutes([]);
@@ -555,7 +582,7 @@ export default function App() {
       }
       void computeRoute(origin, dest);
     },
-    [resolveOrigin, addRecentPlace, computeRoute, pushToast]
+    [resolveOrigin, addRecentPlace, cancelPendingRoute, computeRoute, pushToast]
   );
 
   const handleSwapOriginDestination = useCallback(() => {

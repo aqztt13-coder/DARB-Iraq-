@@ -95,9 +95,10 @@ export class OfflineCachedTileLayer extends L.TileLayer {
               void fetch(tileUrl, { mode: 'cors', cache: 'no-cache' })
                 .then(async (freshResponse) => {
                   if (!freshResponse.ok || tile._darbUnloaded) return;
+                  const freshCacheResponse = freshResponse.clone();
                   const freshBlob = await freshResponse.blob();
                   if (!freshBlob.size || tile._darbUnloaded) return;
-                  cache.put(tileUrl, freshResponse.clone()).catch(() => {});
+                  cache.put(tileUrl, freshCacheResponse).catch(() => {});
                   const freshUrl = URL.createObjectURL(freshBlob);
                   const previousUrl = tile._darbBlobUrl;
                   tile.onload = () => {

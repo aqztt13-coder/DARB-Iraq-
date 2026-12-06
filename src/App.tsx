@@ -149,6 +149,7 @@ export default function App() {
   // Search & POI State
   const [searchQuery, setSearchQuery] = useState('');
   const [submittedSearchQuery, setSubmittedSearchQuery] = useState('');
+  const [searchSubmitVersion, setSearchSubmitVersion] = useState(0);
   const [searchResults, setSearchResults] = useState<PlaceResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -330,8 +331,6 @@ export default function App() {
   useEffect(() => {
     const trimmed = submittedSearchQuery.trim();
     if (!trimmed) {
-      setSearchResults([]);
-      setSearchError(null);
       setIsSearching(false);
       return;
     }
@@ -363,7 +362,7 @@ export default function App() {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [submittedSearchQuery, pushToast]);
+  }, [submittedSearchQuery, searchSubmitVersion, pushToast]);
 
   const handleSearchQueryChange = useCallback((value: string) => {
     setSearchQuery(value);
@@ -375,7 +374,10 @@ export default function App() {
 
   const handleSubmitSearch = useCallback(() => {
     const trimmed = searchQuery.trim();
-    if (trimmed) setSubmittedSearchQuery(trimmed);
+    if (trimmed) {
+      setSubmittedSearchQuery(trimmed);
+      setSearchSubmitVersion((version) => version + 1);
+    }
   }, [searchQuery]);
 
   const addRecentPlace = useCallback((place: PlaceResult) => {

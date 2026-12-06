@@ -239,7 +239,7 @@ export default function App() {
 
   const pushToast = useCallback((type: ToastMessage['type'], text: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev.slice(-2), { id, type, text }]);
+    setToasts([{ id, type, text }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4200);
@@ -1980,7 +1980,11 @@ export default function App() {
       <div
         aria-live="polite"
         className={`fixed left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[90%] max-w-sm pointer-events-none ${
-          isNavigating ? 'top-[274px] lg:top-6' : 'bottom-24 lg:bottom-6'
+          isNavigating
+            ? 'top-[190px] lg:top-6'
+            : sheetMode !== 'explore'
+              ? 'bottom-[calc(36vh+1rem)] lg:bottom-6'
+              : 'bottom-24 lg:bottom-6'
         }`}
       >
         {toasts.map((toast) => {

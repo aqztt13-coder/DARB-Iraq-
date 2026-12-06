@@ -93,6 +93,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [showGovernorates, setShowGovernorates] = useState(false);
+  const [showPOIFilters, setShowPOIFilters] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -325,35 +326,49 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
         </div>
       )}
 
-      {/* Horizontal Scrollable Quick-Filter POI Chips */}
-      <div
-        className="pointer-events-auto flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 lg:w-max lg:max-w-[700px]"
-        role="region"
-        aria-label="فلاتر الأماكن القريبة"
-      >
-        {POI_CHIPS.map((chip) => {
-          const isActive = activePOI === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onTogglePOI(chip.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 shadow-md border transition-colors min-h-[38px] ${
-                isActive
-                  ? chip.activeColor
-                  : 'bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              {isActive && isLoadingPOI ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <span className={isActive ? '[&>svg]:text-current' : ''}>{chip.icon}</span>
-              )}
-              <span>{chip.label}</span>
-            </button>
-          );
-        })}
+      {/* POI filters stay collapsed so the map remains visible */}
+      <div className="pointer-events-auto flex flex-col items-start gap-2">
+        <button
+          type="button"
+          aria-expanded={showPOIFilters}
+          onClick={() => setShowPOIFilters((value) => !value)}
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-md text-xs font-bold"
+        >
+          <span>الأماكن والخدمات</span>
+          {activePOI && <span className="w-2 h-2 rounded-full bg-[#0D9488]" aria-label="فلتر نشط" />}
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showPOIFilters ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+        {showPOIFilters && (
+          <div
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-[92vw] lg:max-w-[700px] py-0.5"
+            role="region"
+            aria-label="فلاتر الأماكن القريبة"
+          >
+            {POI_CHIPS.map((chip) => {
+              const isActive = activePOI === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onTogglePOI(chip.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 shadow-md border transition-colors min-h-[38px] ${
+                    isActive
+                      ? chip.activeColor
+                      : 'bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {isActive && isLoadingPOI ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <span className={isActive ? '[&>svg]:text-current' : ''}>{chip.icon}</span>
+                  )}
+                  <span>{chip.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </header>
   );

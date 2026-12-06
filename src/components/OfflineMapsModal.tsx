@@ -72,7 +72,6 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
   currentAreaLabel,
   downloadProgress,
   browserStorageMB,
-  isOnline,
   onClose,
   onDownloadRoute,
   onDownloadArea,
@@ -365,11 +364,7 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
                 className="w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-[#008378] disabled:opacity-45 text-white font-display font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors"
               >
                 <CloudDownload className="w-4 h-4" aria-hidden="true" />
-                <span>
-                  {isOnline
-                    ? 'التنزيل متوقف مؤقتاً'
-                    : 'التنزيل متوقف مؤقتاً'}
-                </span>
+                <span>التنزيل متوقف مؤقتاً</span>
               </button>
             </>
           )}

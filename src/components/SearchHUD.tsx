@@ -94,6 +94,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [showGovernorates, setShowGovernorates] = useState(false);
   const [showPOIFilters, setShowPOIFilters] = useState(false);
+  const [showRecentPlaces, setShowRecentPlaces] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -303,26 +304,40 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
         )}
       </div>
 
-      {/* 1-Tap Recent Destinations directly underneath "إلى أين؟" search bar */}
+      {/* Recent destinations are available on demand without occupying the map by default */}
       {!showDropdown && !showGovernorates && recentPlaces.length > 0 && (
-        <div
-          className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
-          role="region"
-          aria-label="الوجهات الأخيرة للوصول السريع"
-          data-testid="search-recent-destinations"
-        >
-          {recentPlaces.slice(0, 4).map((recent) => (
-            <button
-              key={`quick-${recent.id}`}
-              type="button"
-              onClick={() => onSelectRecentPlace(recent)}
-              aria-label={`التوجيه السريع إلى ${recent.name}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#0D9488] text-xs font-bold whitespace-nowrap shrink-0 shadow-sm transition-colors"
+        <div className="pointer-events-auto flex flex-col items-start gap-2">
+          <button
+            type="button"
+            aria-expanded={showRecentPlaces}
+            onClick={() => setShowRecentPlaces((value) => !value)}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-md text-xs font-bold"
+          >
+            <History className="w-3.5 h-3.5 text-[#0D9488]" aria-hidden="true" />
+            <span>الوجهات الأخيرة</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showRecentPlaces ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          {showRecentPlaces && (
+            <div
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[92vw] py-0.5"
+              role="region"
+              aria-label="الوجهات الأخيرة للوصول السريع"
+              data-testid="search-recent-destinations"
             >
-              <History className="w-3.5 h-3.5 text-[#0D9488] shrink-0" aria-hidden="true" />
-              <span className="truncate max-w-[140px]">{recent.name}</span>
-            </button>
-          ))}
+              {recentPlaces.slice(0, 4).map((recent) => (
+                <button
+                  key={`quick-${recent.id}`}
+                  type="button"
+                  onClick={() => onSelectRecentPlace(recent)}
+                  aria-label={`التوجيه السريع إلى ${recent.name}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-[#0D9488] text-xs font-bold whitespace-nowrap shrink-0 shadow-sm transition-colors"
+                >
+                  <History className="w-3.5 h-3.5 text-[#0D9488] shrink-0" aria-hidden="true" />
+                  <span className="truncate max-w-[140px]">{recent.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

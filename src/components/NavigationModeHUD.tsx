@@ -34,7 +34,6 @@ import {
   formatDurationCompactAr,
 } from '../utils/navigation';
 import {
-  NO_ARABIC_VOICE_WARNING,
   getArabicVoiceStatus,
   subscribeVoicesReady,
   type ArabicVoiceStatus,

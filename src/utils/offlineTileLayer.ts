@@ -92,7 +92,7 @@ export class OfflineCachedTileLayer extends L.TileLayer {
             // Show the saved tile immediately, then quietly revalidate it online.
             // This keeps offline behavior intact while allowing map updates to appear.
             if (isOnlineNow) {
-              void fetch(tileUrl, { mode: 'cors', cache: 'no-cache' })
+              void fetch(tileUrl, { mode: 'cors' })
                 .then(async (freshResponse) => {
                   if (!freshResponse.ok || tile._darbUnloaded) return;
                   const freshCacheResponse = freshResponse.clone();
@@ -124,7 +124,7 @@ export class OfflineCachedTileLayer extends L.TileLayer {
           return;
         }
 
-        const response = await fetch(tileUrl, { mode: 'cors', cache: 'no-cache' });
+        const response = await fetch(tileUrl, { mode: 'cors' });
         if (tile._darbUnloaded) return;
         if (!response.ok) {
           setSrcAndFinish(tileUrl, false);

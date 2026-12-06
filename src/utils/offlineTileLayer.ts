@@ -88,6 +88,32 @@ export class OfflineCachedTileLayer extends L.TileLayer {
           if (blob.size > 0) {
             const blobUrl = URL.createObjectURL(blob);
             setSrcAndFinish(blobUrl, true);
+
+            // Show the saved tile immediately, then quietly revalidate it online.
+            // This keeps offline behavior intact while allowing map updates to appear.
+            if (isOnlineNow) {
+              void fetch(tileUrl, { mode: 'cors', cache: 'no-cache' })
+                .then(async (freshResponse) => {
+                  if (!freshResponse.ok || tile._darbUnloaded) return;
+                  const freshBlob = await freshResponse.blob();
+                  if (!freshBlob.size || tile._darbUnloaded) return;
+                  cache.put(tileUrl, freshResponse.clone()).catch(() => {});
+                  const freshUrl = URL.createObjectURL(freshBlob);
+                  const previousUrl = tile._darbBlobUrl;
+                  tile.onload = () => {
+                    if (previousUrl) URL.revokeObjectURL(previousUrl);
+                  };
+                  tile.onerror = () => {
+                    URL.revokeObjectURL(freshUrl);
+                    tile.src = previousUrl || blobUrl;
+                  };
+                  tile._darbBlobUrl = freshUrl;
+                  tile.src = freshUrl;
+                })
+                .catch(() => {
+                  // Keep displaying the cached tile when refresh is unavailable.
+                });
+            }
             return;
           }
         }
@@ -97,7 +123,7 @@ export class OfflineCachedTileLayer extends L.TileLayer {
           return;
         }
 
-        const response = await fetch(tileUrl, { mode: 'cors' });
+        const response = await fetch(tileUrl, { mode: 'cors', cache: 'no-cache' });
         if (tile._darbUnloaded) return;
         if (!response.ok) {
           setSrcAndFinish(tileUrl, false);

@@ -1,8 +1,10 @@
 import type { RoadAlertType, RouteStep, SpeechSpeedPreset } from '../types/darb';
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { formatDistanceAr, translateOSRMManeuver } from './navigation';
 
 export const NO_ARABIC_VOICE_WARNING =
-  'جهازك لا يحتوي على حزمة صوت عربي؛ سيعمل الصوت العربي تلقائياً عند فتح التطبيق على هاتف الأندرويد';
+  'لم يتم العثور على صوت عربي مثبت. ثبّت بيانات اللغة العربية من إعدادات تحويل النص إلى كلام في هاتفك، ثم أعد اختبار الصوت.';
 
 export const ANDROID_ARABIC_TTS_HINT = NO_ARABIC_VOICE_WARNING;
 
@@ -15,23 +17,7 @@ export interface ArabicVoiceStatus {
   voiceLang: string | null;
 }
 
-interface CapacitorTTSPlugin {
-  speak: (options: {
-    text: string;
-    lang?: string;
-    rate?: number;
-    pitch?: number;
-    volume?: number;
-  }) => Promise<void>;
-  stop?: () => Promise<void>;
-}
-
 interface CapacitorWindow extends Window {
-  Capacitor?: {
-    Plugins?: {
-      TextToSpeech?: CapacitorTTSPlugin;
-    };
-  };
   AudioContext?: typeof AudioContext;
   webkitAudioContext?: typeof AudioContext;
 }
@@ -70,10 +56,24 @@ export function isSpeechSynthesisSupported(): boolean {
 }
 
 export function hasCapacitorNativeTTS(): boolean {
-  if (typeof window === 'undefined') return false;
   try {
-    const capWin = window as CapacitorWindow;
-    return typeof capWin.Capacitor?.Plugins?.TextToSpeech?.speak === 'function';
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Verifies that Android has Arabic TTS data. If it is missing, opens the
+ * Android TTS installation screen instead of claiming that Arabic will work automatically.
+ */
+export async function prepareNativeArabicVoice(): Promise<boolean> {
+  if (!hasCapacitorNativeTTS()) return hasArabicVoiceInstalled();
+  try {
+    const result = await TextToSpeech.isLanguageSupported({ lang: 'ar-SA' });
+    if (result.supported) return true;
+    await TextToSpeech.openInstall();
+    return false;
   } catch {
     return false;
   }
@@ -178,7 +178,7 @@ export function getArabicVoiceStatus(): ArabicVoiceStatus {
       isNative: true,
       voicesLoaded: true,
       hasArabicVoice: true,
-      voiceName: 'محرك أندرويد الأصلي (Capacitor TTS)',
+      voiceName: 'محرك تحويل النص إلى كلام في أندرويد',
       voiceLang: 'ar-SA',
     };
   }
@@ -431,24 +431,24 @@ export function speakArabic(text: string, options: SpeakArabicOptions = {}): boo
     playNavigationChime(options.withChime, volume);
   }
 
-  // Native Android / Capacitor TextToSpeech Bridge
+  // Native Android TextToSpeech plugin (registered through Capacitor's supported API).
   if (hasCapacitorNativeTTS()) {
     try {
-      const capWin = window as CapacitorWindow;
-      const plugin = capWin.Capacitor!.Plugins!.TextToSpeech!;
-      if (options.priority === 'high' && typeof plugin.stop === 'function') {
-        void plugin.stop();
+      if (options.priority === 'high') {
+        void TextToSpeech.stop().catch(() => undefined);
       }
-      void plugin.speak({
+      void TextToSpeech.speak({
         text: arabicOnlyText,
         lang: 'ar-SA',
         rate: options.speed === 'normal' || !options.speed ? 0.95 : rate,
         pitch: 1.0,
         volume,
+      }).catch(() => {
+        // Native TTS may reject if Arabic voice data is not installed.
       });
       return true;
     } catch {
-      // Fall through to Web Speech API
+      // Fall through to Web Speech API if native bridge invocation fails.
     }
   }
 
@@ -493,12 +493,7 @@ export function stopArabicSpeech(): void {
   clearKeepAlive();
 
   if (hasCapacitorNativeTTS()) {
-    try {
-      const capWin = window as CapacitorWindow;
-      void capWin.Capacitor?.Plugins?.TextToSpeech?.stop?.();
-    } catch {
-      // Ignore
-    }
+    void TextToSpeech.stop().catch(() => undefined);
   }
 
   if (!isSpeechSynthesisSupported()) return;

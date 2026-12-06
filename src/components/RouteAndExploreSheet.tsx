@@ -154,12 +154,17 @@ export const RouteAndExploreSheet: React.FC<RouteAndExploreSheetProps> = ({
   onClearPOI,
   onSelectPOIFromList,
 }) => {
-  const [isExpandedMobile, setIsExpandedMobile] = useState(true);
+  const [isExpandedMobile, setIsExpandedMobile] = useState(false);
   const [showStepsList, setShowStepsList] = useState(true);
   const [isEditingOrigin, setIsEditingOrigin] = useState(false);
   const [originQuery, setOriginQuery] = useState('');
   const [originResults, setOriginResults] = useState<PlaceResult[]>([]);
   const [isSearchingOrigin, setIsSearchingOrigin] = useState(false);
+
+  // Keep the map open in explore mode; expand only when place or route details are needed.
+  useEffect(() => {
+    setIsExpandedMobile(mode !== 'explore');
+  }, [mode]);
 
   useEffect(() => {
     if (mode !== 'route') {
@@ -228,7 +233,7 @@ export const RouteAndExploreSheet: React.FC<RouteAndExploreSheetProps> = ({
       {/* Scrollable Content */}
       <div
         className={`flex-1 overflow-y-auto px-4 pb-5 pt-1 lg:pt-4 flex flex-col gap-4 ${
-          isExpandedMobile ? 'max-h-[44vh] lg:max-h-none' : 'max-h-[68px] overflow-hidden lg:max-h-none'
+          isExpandedMobile ? 'max-h-[36vh] lg:max-h-none' : 'max-h-[68px] overflow-hidden lg:max-h-none'
         }`}
       >
         {/* MODE 1: ROUTE PREVIEW */}

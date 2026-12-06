@@ -15,7 +15,6 @@ import { IRAQ_GOVERNORATES, searchLocalIraqDirectory } from './data/iraqPlaces';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   GeoApiError,
-  fetchApproxIraqLocationFromIP,
   fetchDestinationWeather,
   fetchNearbyPOIs,
   fetchOSRMRoute,
@@ -256,75 +255,52 @@ export default function App() {
     }
   }, [layerMode]);
 
-  // 3-step startup location priority:
-  // 1) Real browser GPS (inside Iraq)
-  // 2) Free IP geolocation (GeoJS) if inside Iraq
-  // 3) Neutral whole-Iraq map overview with empty origin (never Baghdad default)
+  // Startup location uses device GPS only. IP geolocation is city-level and must never
+  // be presented as the driver's current position.
   useEffect(() => {
     const controller = new AbortController();
-    let gpsResolved = false;
-    let ipFallbackTriggered = false;
-
-    const triggerIpLocationFallback = async () => {
-      if (ipFallbackTriggered || gpsResolved || controller.signal.aborted) return;
-      ipFallbackTriggered = true;
-
-      const approx = await fetchApproxIraqLocationFromIP(controller.signal);
-      if (!approx || gpsResolved || controller.signal.aborted) return;
-
-      setUserLocation({ lat: approx.lat, lng: approx.lng });
-      setLocationSource('ip');
-      setIpOriginLabel(approx.label);
-      setCurrentShareLabel(approx.label);
-      mapRef.current?.flyTo(approx.lat, approx.lng, 12);
-    };
+    let completed = false;
 
     const geo = getSafeGeolocation();
-    if (!geo) {
-      void triggerIpLocationFallback();
-      return () => controller.abort();
-    }
-
-    // Safety timer in case sandboxed iframe blocks GPS without firing error callback promptly
-    const safetyTimer = window.setTimeout(() => {
-      void triggerIpLocationFallback();
-    }, 8000);
+    if (!geo) return () => controller.abort();
 
     try {
       geo.getCurrentPosition(
         (pos) => {
-          window.clearTimeout(safetyTimer);
-          const { latitude, longitude, heading, speed } = pos.coords;
-          if (isInsideIraq(latitude, longitude)) {
-            gpsResolved = true;
-            setUserLocation({ lat: latitude, lng: longitude });
-            setLocationSource('gps');
-            setIpOriginLabel(null);
-            if (typeof heading === 'number' && !Number.isNaN(heading)) setUserHeading(heading);
-            if (typeof speed === 'number' && !Number.isNaN(speed)) {
-              setSpeedKmh(Math.max(0, speed * 3.6));
-            }
-            mapRef.current?.flyTo(latitude, longitude, 14);
-            reverseGeocodeIraq(latitude, longitude, controller.signal)
-              .then((rev) => setCurrentShareLabel(`${rev.name} (${rev.subtitle})`))
-              .catch(() => {});
-          } else {
-            void triggerIpLocationFallback();
+          if (completed || controller.signal.aborted) return;
+          completed = true;
+          const { latitude, longitude, accuracy, heading, speed } = pos.coords;
+          if (!isInsideIraq(latitude, longitude)) return;
+          if (!Number.isFinite(accuracy) || accuracy > 1000) return;
+
+          setUserLocation({ lat: latitude, lng: longitude });
+          setLocationSource('gps');
+          setIpOriginLabel(null);
+          if (typeof heading === 'number' && Number.isFinite(heading)) setUserHeading(heading);
+          if (typeof speed === 'number' && Number.isFinite(speed)) {
+            setSpeedKmh(Math.max(0, speed * 3.6));
           }
+          mapRef.current?.flyTo(latitude, longitude, 15);
+          reverseGeocodeIraq(latitude, longitude, controller.signal)
+            .then((rev) => {
+              if (!controller.signal.aborted) {
+                setCurrentShareLabel(`${rev.name} (${rev.subtitle})`);
+              }
+            })
+            .catch(() => {});
         },
         () => {
-          window.clearTimeout(safetyTimer);
-          void triggerIpLocationFallback();
+          completed = true;
+          // Keep the neutral Iraq overview. Never substitute an IP city for GPS.
         },
-        { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
+        { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
       );
     } catch {
-      window.clearTimeout(safetyTimer);
-      void triggerIpLocationFallback();
+      completed = true;
     }
 
     return () => {
-      window.clearTimeout(safetyTimer);
+      completed = true;
       controller.abort();
     };
   }, []);
@@ -504,6 +480,11 @@ export default function App() {
   const handleMapClick = useCallback(
     async (lat: number, lng: number) => {
       if (isNavigating) return;
+      // A normal map tap must not clear a route or replace its destination.
+      // Route-origin picking remains an explicit, intentional map interaction.
+      if (!isPickingOriginFromMap && (routes.length > 0 || destinationRef.current || isRouting)) {
+        return;
+      }
       cancelPendingRoute();
 
       if (isPickingOriginFromMap) {
@@ -556,7 +537,7 @@ export default function App() {
         // Keep coordinate label cleanly
       }
     },
-    [cancelPendingRoute, computeRoute, isNavigating, isPickingOriginFromMap, pushToast]
+    [cancelPendingRoute, computeRoute, isNavigating, isPickingOriginFromMap, isRouting, pushToast, routes]
   );
 
   const handleRouteToPin = useCallback(
@@ -635,45 +616,35 @@ export default function App() {
     [activePOI, pushToast]
   );
 
-  // My Location Button: try a quick network/cached fix first, then give GPS more time.
-  // Ignore repeated taps while a request is already running.
+  // My Location button: request a fresh high-accuracy device GPS fix only.
+  // IP/network city estimates are never accepted as the current location.
   const handleMyLocation = useCallback(() => {
     const geo = getSafeGeolocation();
     if (!geo) {
-      pushToast('error', 'خدمة الموقع غير متاحة. افتح التطبيق من جديد وتحقق من صلاحية الموقع.');
+      pushToast('error', 'خدمة GPS غير متاحة. تحقق من صلاحية الموقع للتطبيق.');
       return;
     }
     if (locationRequestRef.current) return;
     locationRequestRef.current = true;
 
-    const requestPosition = (options: PositionOptions) =>
-      new Promise<GeolocationPosition>((resolve, reject) => {
-        geo.getCurrentPosition(resolve, reject, options);
+    void new Promise<GeolocationPosition>((resolve, reject) => {
+      geo.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 35000,
+        maximumAge: 0,
       });
-
-    void (async () => {
-      try {
-        let pos: GeolocationPosition;
-        try {
-          pos = await requestPosition({
-            enableHighAccuracy: false,
-            timeout: 12000,
-            maximumAge: 60000,
-          });
-        } catch (firstError) {
-          const firstCode = (firstError as GeolocationPositionError)?.code;
-          if (firstCode === 1) throw firstError;
-          pos = await requestPosition({
-            enableHighAccuracy: true,
-            timeout: 25000,
-            maximumAge: 0,
-          });
-        }
-
-        const { latitude, longitude, heading, speed } = pos.coords;
+    })
+      .then((pos) => {
+        const { latitude, longitude, accuracy, heading, speed } = pos.coords;
         if (!isInsideIraq(latitude, longitude)) {
-          pushToast('warning', 'الموقع المستلم خارج حدود العراق. تحقق من إعدادات الموقع ثم حاول مجدداً.');
-          mapRef.current?.recenterIraq();
+          pushToast('warning', 'إحداثيات GPS المستلمة خارج العراق. لم يتم تغيير موقعك.');
+          return;
+        }
+        if (!Number.isFinite(accuracy) || accuracy > 500) {
+          pushToast(
+            'warning',
+            `إشارة GPS غير دقيقة حالياً (دقة نحو ${Math.round(accuracy || 0)} متر). انتظر قليلاً في مكان مفتوح ثم أعد المحاولة.`
+          );
           return;
         }
 
@@ -685,20 +656,21 @@ export default function App() {
           setSpeedKmh(Math.max(0, speed * 3.6));
         }
         mapRef.current?.flyTo(latitude, longitude, 16);
-        pushToast('success', 'تم تحديد موقعك بنجاح.');
-      } catch (error) {
+        pushToast('success', `تم تحديد موقعك عبر GPS بدقة تقريبية ${Math.round(accuracy)} متر.`);
+      })
+      .catch((error) => {
         const code = (error as GeolocationPositionError)?.code;
         if (code === 1) {
-          pushToast('error', 'صلاحية الموقع مرفوضة. فعّل إذن الموقع للتطبيق من إعدادات الهاتف.');
+          pushToast('error', 'صلاحية الموقع مرفوضة. فعّل إذن الموقع الدقيق للتطبيق من إعدادات الهاتف.');
         } else if (code === 3) {
-          pushToast('warning', 'لم يصل GPS إلى موقع ثابت بعد. جرّب قرب نافذة أو في مكان مفتوح.');
+          pushToast('warning', 'لم يثبت GPS موقعك بعد. فعّل الموقع الدقيق وانتظر في مكان مفتوح ثم أعد المحاولة.');
         } else {
-          pushToast('error', 'تعذر تحديد الموقع حالياً. تحقق من تشغيل خدمة الموقع في الهاتف.');
+          pushToast('error', 'تعذر قراءة GPS. تحقق من تشغيل خدمة الموقع وصلاحية التطبيق.');
         }
-      } finally {
+      })
+      .finally(() => {
         locationRequestRef.current = false;
-      }
-    })();
+      });
   }, [pushToast]);
 
   // Turn-by-Turn Navigation Lifecycle + 300m Proximity Voice Radar

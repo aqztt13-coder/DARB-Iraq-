@@ -245,7 +245,7 @@ export const VoiceSettingsModal: React.FC<VoiceSettingsModalProps> = ({
               <span className="font-bold">الصوت المستخدم: </span>
               <span>
                 {isNative
-                  ? 'محرك أندرويد الأصلي (Capacitor TTS)'
+                  ? 'محرك أندرويد الأصلي (يُفحص توفر العربية عند الاختبار)'
                   : detectedVoiceLabel ?? 'العربية (ar-SA)'}
               </span>
             </div>

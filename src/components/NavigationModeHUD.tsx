@@ -321,7 +321,7 @@ export const NavigationModeHUD: React.FC<NavigationModeHUDProps> = ({
                 </strong>
               </span>
             ) : (
-              <span className="text-amber-200">{NO_ARABIC_VOICE_WARNING}</span>
+              <span className="text-amber-200">الصوت العربي غير جاهز — افتح إعدادات الصوت لإكمال التثبيت</span>
             )}
           </div>
         </div>

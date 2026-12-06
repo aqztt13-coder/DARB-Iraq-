@@ -21,6 +21,7 @@ import { PWAInstallButton } from './PWAInstallBanner';
 interface SearchHUDProps {
   query: string;
   onQueryChange: (val: string) => void;
+  onSubmitSearch: () => void;
   results: PlaceResult[];
   recentPlaces: PlaceResult[];
   isSearching: boolean;
@@ -76,6 +77,7 @@ const POI_CHIPS: Array<{
 export const SearchHUD: React.FC<SearchHUDProps> = ({
   query,
   onQueryChange,
+  onSubmitSearch,
   results,
   recentPlaces,
   isSearching,
@@ -117,10 +119,8 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            if (results.length > 0) {
-              onSelectPlace(results[0]);
-              setIsFocused(false);
-            }
+            onSubmitSearch();
+            setIsFocused(true);
           }}
           className="w-full flex items-center gap-2 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-900 dark:text-slate-100 shadow-lg border border-slate-200 dark:border-slate-700"
         >
@@ -155,9 +155,15 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
             />
           </div>
 
-          {isSearching && (
-            <Loader2 className="w-4 h-4 text-[#0D9488] animate-spin shrink-0" aria-hidden="true" />
-          )}
+          <button
+            type="submit"
+            aria-label="بحث عن المكان"
+            title="بحث"
+            disabled={!query.trim() || isSearching}
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-[#0D9488] dark:text-[#6BD8CB] disabled:opacity-40 flex items-center justify-center shrink-0"
+          >
+            {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+          </button>
 
           {query.trim().length > 0 && !isSearching && (
             <button
@@ -226,7 +232,7 @@ export const SearchHUD: React.FC<SearchHUDProps> = ({
 
             {!isSearching && !searchError && results.length === 0 && (
               <div className="p-4 text-sm text-slate-500 dark:text-slate-400">
-                لم يتم العثور على نتائج مطابقة داخل العراق.
+                لا توجد نتائج محلية. اضغط زر البحث للبحث في الخرائط.
               </div>
             )}
 

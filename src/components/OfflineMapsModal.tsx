@@ -148,7 +148,7 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
                 إدارة الخرائط بدون إنترنت
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                احفظ المسارات أو مناطق العراق لتعمل بلا اتصال مع الـ GPS
+                عرض الخرائط المحفوظة سابقاً وإدارة التخزين
               </p>
             </div>
           </div>
@@ -162,6 +162,13 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
             <X className="w-5 h-5" />
           </button>
         </header>
+
+        <div
+          role="status"
+          className="p-3 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs leading-relaxed text-amber-950 dark:text-amber-200"
+        >
+          تم إيقاف تنزيل خرائط جديدة مؤقتاً. خوادم الخرائط العامة المستخدمة حالياً لا تسمح بتنزيل مناطق أو محافظات مسبقاً للاستخدام دون إنترنت. سنعيد تفعيل الميزة بعد ربط مزود خرائط يسمح بذلك صراحةً.
+        </div>
 
         {/* Storage Usage Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
@@ -277,12 +284,12 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
 
                   <button
                     type="button"
-                    disabled={isDownloading || !isOnline}
+                    disabled
                     onClick={onDownloadRoute}
                     className="w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-[#008378] disabled:opacity-45 text-white font-display font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors"
                   >
                     <CloudDownload className="w-4 h-4" aria-hidden="true" />
-                    <span>{isOnline ? 'تنزيل المسار الحالي أوفلاين' : 'يتطلب اتصالاً بالإنترنت للتنزيل'}</span>
+                    <span>التنزيل متوقف مؤقتاً</span>
                   </button>
                 </>
               )}
@@ -311,12 +318,12 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
 
               <button
                 type="button"
-                disabled={isDownloading || !currentBounds || !isOnline}
+                disabled
                 onClick={onDownloadArea}
                 className="w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-[#008378] disabled:opacity-45 text-white font-display font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors"
               >
                 <CloudDownload className="w-4 h-4" aria-hidden="true" />
-                <span>{isOnline ? 'تنزيل المنطقة الظاهرة' : 'يتطلب اتصالاً بالإنترنت للتنزيل'}</span>
+                <span>التنزيل متوقف مؤقتاً</span>
               </button>
             </>
           )}
@@ -353,15 +360,15 @@ export const OfflineMapsModal: React.FC<OfflineMapsModalProps> = ({
 
               <button
                 type="button"
-                disabled={isDownloading || !isOnline}
+                disabled
                 onClick={() => onDownloadGovernorate(selectedGovId)}
                 className="w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-[#008378] disabled:opacity-45 text-white font-display font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors"
               >
                 <CloudDownload className="w-4 h-4" aria-hidden="true" />
                 <span>
                   {isOnline
-                    ? `تنزيل محافظة ${selectedGov.nameAr}`
-                    : 'يتطلب اتصالاً بالإنترنت للتنزيل'}
+                    ? 'التنزيل متوقف مؤقتاً'
+                    : 'التنزيل متوقف مؤقتاً'}
                 </span>
               </button>
             </>
